@@ -12,7 +12,27 @@ import {
 import cfg from "../../deployments/97.json";
 import artifact from "../contracts/artifacts/src/Tacitum.sol/Tacitum.json";
 const $ = (id) => document.getElementById(id);
-const eth = window.ethereum;
+let eth,
+  roster = [];
+const wallets = [];
+const picker = $("wallet");
+function addWallet(wallet, name, key) {
+  if (!wallet?.request || wallets.some((w) => w.wallet === wallet)) return;
+  const index = wallets.push({ wallet, key }) - 1;
+  picker.add(new Option(name, String(index)));
+  if (!eth || (sessionStorage.getItem("walletId") === key && !user && !busy)) {
+    picker.value = String(index);
+    eth = wallet;
+  }
+  for (const event of ["accountsChanged", "chainChanged", "disconnect"])
+    wallet.on?.(event, () => {
+      if (eth === wallet && user) {
+        clearPrivate();
+        location.reload();
+      }
+    });
+}
+
 let provider,
   signer,
   user,
@@ -55,11 +75,41 @@ function clearPrivate() {
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) clearPrivate();
 });
-for (const event of ["accountsChanged", "chainChanged", "disconnect"])
-  eth?.on?.(event, () => {
-    clearPrivate();
-    location.reload();
-  });
+window.addEventListener("eip6963:announceProvider", ({ detail }) => {
+  if (detail?.info?.name)
+    addWallet(detail.provider, detail.info.name, detail.info.rdns);
+});
+window.dispatchEvent(new Event("eip6963:requestProvider"));
+for (const [i, w] of (window.ethereum?.providers || []).entries())
+  addWallet(w, "Extension " + (i + 1), "ext" + i);
+addWallet(window.ethereum, "Browser default", "default");
+picker.onchange = () => {
+  const selected = wallets[Number(picker.value)];
+  sessionStorage.setItem("walletId", selected.key);
+  eth = selected.wallet;
+  user = undefined;
+  q = null;
+  clearPrivate();
+  $("desk").hidden = true;
+  $("status").textContent = "";
+  $("connect").textContent = "Connect wallet";
+  note("Connect the selected extension to check its active account.");
+};
+async function choose() {
+  check(eth, "Open in your wallet browser.");
+  try {
+    await eth.request({
+      method: "wallet_requestPermissions",
+      params: [{ eth_accounts: {} }],
+    });
+  } catch (e) {
+    if (e.code === 4001) throw e;
+    throw Error(
+      "Switch accounts in the selected extension’s site permissions, then reconnect.",
+    );
+  }
+  await connect();
+}
 function receipt(h) {
   $("receipt").href = "https://testnet.bscscan.com/tx/" + h;
   $("receipt").textContent = "Transaction ↗ " + h;
@@ -164,6 +214,10 @@ async function load() {
       tx.data.length === artifact.bytecode.length + 7 * 64,
     "Deployment must match this build exactly.",
   );
+  roster = AbiCoder.defaultAbiCoder().decode(
+    ["address[3]"],
+    "0x" + tx.data.slice(-192),
+  )[0];
   const instance = new Contract(r.contractAddress, artifact.abi, signer);
   check(
     (await instance.cash()) === cfg.wrapper &&
@@ -214,6 +268,10 @@ async function refresh() {
   $("role").textContent = s ? "Seller" : invited ? "Invited buyer" : "Observer";
   $("status").textContent = [
     "",
+    "Connected wallet · " + user,
+    ...roster.map(
+      (a, i) => "Buyer " + (i + 1) + " · " + a + (a === user ? " (you)" : ""),
+    ),
     "Auction · " + q.target,
     "Seller · " + seller,
     "State · " +
@@ -233,6 +291,9 @@ async function refresh() {
       : actions.length
         ? "Sign only after checking the auction and deadline."
         : "No action available. Refresh after the next change.";
+  if (!invited && !s && phase === 1n && before)
+    $("hint").textContent =
+      "This address is outside the buyer list. Select the correct extension at the top, then Choose account and connect one of the three addresses above.";
   $("amountBox").hidden = !actions.includes("open") && !actions.includes("bid");
   $("caption").textContent =
     (s ? "Private reserve" : "Sealed bid") + " in cUSDCMock";
@@ -331,6 +392,7 @@ $("hash").oninput = () => {
   $("status").textContent = "";
 };
 const jobs = {
+  choose,
   connect,
   deploy,
   load,
@@ -356,7 +418,7 @@ for (const [id, fn] of Object.entries(jobs))
     clearOutput();
     note("Checking wallet and network…");
     try {
-      if (id !== "connect") await verify();
+      if (id !== "connect" && id !== "choose") await verify();
       await fn();
     } catch (e) {
       note(
@@ -369,12 +431,13 @@ for (const [id, fn] of Object.entries(jobs))
       );
     } finally {
       busy = false;
-      for (const b of document.querySelectorAll("button,input"))
+      for (const b of document.querySelectorAll("button,input,select"))
         b.disabled = false;
     }
   };
 function clearOutput() {
-  for (const b of document.querySelectorAll("button,input")) b.disabled = true;
+  for (const b of document.querySelectorAll("button,input,select"))
+    b.disabled = true;
   $("private").textContent = "";
   $("values").textContent = "";
 }

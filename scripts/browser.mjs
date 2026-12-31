@@ -80,6 +80,31 @@ try {
   await page.click("#mint");
   await page.getByText(/Switch to BSC testnet/).waitFor();
   assert(!(await page.evaluate(() => calls.includes("eth_sendTransaction"))));
+  await page.evaluate(() => {
+    window.chain = "0x61";
+    const provider = {
+      on() {},
+      async request(req) {
+        if (req.method === "wallet_requestPermissions") return [];
+        if (["eth_accounts", "eth_requestAccounts"].includes(req.method))
+          return ["0x3333333333333333333333333333333333333333"];
+        return window.ethereum.request(req);
+      },
+    };
+    window.dispatchEvent(
+      new CustomEvent("eip6963:announceProvider", {
+        detail: {
+          provider,
+          info: { name: "Second wallet", rdns: "test.wallet" },
+        },
+      }),
+    );
+  });
+  await page.fill("#hash", "");
+  await page.selectOption("#wallet", { label: "Second wallet" });
+  await page.click("#choose");
+  await page.getByText(/Connected · 0x3333/).waitFor();
+  console.log("Selected second wallet and verified its active address");
   assert.deepEqual(errors, []);
   console.log(
     "Mock wallet: switch rejection, connection, invalid hash, duplicate roster and wrong-chain write guard passed",
