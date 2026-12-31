@@ -1,4 +1,5 @@
-import { prove, requireChecked } from "./preflight.js";
+import { keccak256 } from "ethers";
+let unrestricted = false;
 import {
   BrowserProvider,
   Contract,
@@ -196,13 +197,33 @@ async function connect(selected) {
 function factory() {
   return new ContractFactory(artifact.abi, artifact.bytecode, signer);
 }
+$("access").onchange = () => {
+  const open = $("access").value === "open";
+  $("invites").hidden = open;
+  $("accessHelp").textContent = open
+    ? "Any wallet except the seller can bid. The first three submissions take the slots, even if a payment fails."
+    : "Enter three distinct public wallet addresses. Only these addresses can bid. Review them in full before deployment.";
+};
+$("access").onchange();
+$("share").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($("link").value);
+    note("Auction link copied.");
+  } catch {
+    $("link").select();
+    note("Copy the selected link to share it.");
+  }
+};
 async function deploy() {
-  const roster = ["a", "b", "c"].map((k) => getAddress($(k).value.trim()));
+  const open = $("access").value === "open";
+  const roster = open
+    ? Array(3).fill(ZeroAddress)
+    : ["a", "b", "c"].map((k) => getAddress($(k).value.trim()));
   check(
-    new Set([...roster, user, ZeroAddress]).size === 5,
+    open || new Set([...roster, user, ZeroAddress]).size === 5,
     "Enter three distinct buyers other than yourself.",
   );
-  requireChecked(roster);
+
   const minutes = Number($("minutes").value);
   check(
     Number.isInteger(minutes) && minutes >= 10 && minutes <= 1440,
@@ -215,6 +236,7 @@ async function deploy() {
     cfg.wrapper,
     ten,
     deadline,
+    open,
     roster,
   );
   const tx = auction.deploymentTransaction();
@@ -236,13 +258,19 @@ async function load() {
     provider.getTransactionReceipt(h),
   ]);
   check(
-    tx &&
-      tx.to === null &&
-      r?.status === 1 &&
-      r.contractAddress &&
-      tx.data.startsWith(artifact.bytecode) &&
-      tx.data.length === artifact.bytecode.length + 7 * 64,
-    "Deployment must match this build exactly.",
+    tx && tx.to === null && r?.status === 1 && r.contractAddress,
+    "Expected a confirmed auction deployment.",
+  );
+  // Earlier invite-only auctions used seven constructor words.
+  const legacy =
+    tx.data.length === 28294 + 7 * 64 &&
+    keccak256(tx.data.slice(0, -7 * 64)) ===
+      "0xdcba59933eb973105028ce20c6570075d4290ef67b9c61351528fb227dfc8ea6";
+  check(
+    legacy ||
+      (tx.data.startsWith(artifact.bytecode) &&
+        tx.data.length === artifact.bytecode.length + 8 * 64),
+    "Unknown auction build.",
   );
   roster = AbiCoder.defaultAbiCoder().decode(
     ["address[3]"],
@@ -255,6 +283,11 @@ async function load() {
       (await instance.size()) === ten,
     "Unexpected terms.",
   );
+  unrestricted = !legacy && (await instance.publicBidding());
+  check(
+    unrestricted === roster.every((a) => a === ZeroAddress),
+    "Unexpected access mode.",
+  );
   const tokenAddress = await instance.lot();
   lot = new Contract(tokenAddress, token, signer);
   end = await instance.end();
@@ -262,7 +295,7 @@ async function load() {
   q = instance;
   history.replaceState(null, "", "?tx=" + h);
   await refresh();
-  note("Verified. Share this page URL with the other test wallets.");
+  note("Auction verified. Check the status and wallet role below.");
 }
 async function refresh() {
   check(q, "Verify a deployment first.");
@@ -290,10 +323,13 @@ async function refresh() {
     "Wallet RPC disagrees with the deployment roster. Switch BSC testnet RPC and reconnect. Signing blocked.",
   );
   const count = await q.bidCount();
+  const eligible = !s && (unrestricted || invited);
+  $("shareBox").hidden = !(phase === 1n && before && count < 3n);
+  $("link").value = location.origin + location.pathname + "?tx=" + hash;
   const actions = [];
   if (phase === 0n && s && before)
     actions.push((await lot.allowance(user, q.target)) >= ten ? "open" : "lot");
-  if (phase === 1n && before && invited && dep === ZeroHash)
+  if (phase === 1n && before && eligible && count < 3n && dep === ZeroHash)
     actions.push((await cash.isOperator(user, q.target)) ? "bid" : "operator");
   if (phase === 1n && s && count === 0n) actions.push("cancel");
   if (phase === 1n && !before && !expired) actions.push("finalize");
@@ -302,11 +338,20 @@ async function refresh() {
   if (owner === user) actions.push("claimLot");
   if (credit !== ZeroHash) actions.push("claimCash");
   if (credit !== ZeroHash || dep !== ZeroHash) actions.push("read");
-  $("role").textContent = s ? "Seller" : invited ? "Invited buyer" : "Observer";
+  $("role").textContent = s
+    ? "Seller"
+    : unrestricted
+      ? dep === ZeroHash
+        ? "Public access"
+        : "Bidder"
+      : invited
+        ? "Invited buyer"
+        : "Observer";
   $("status").textContent = [
     "",
     "Connected wallet · " + user,
-    ...roster.map(
+    unrestricted ? "Open bidding · first three submissions" : "Invite only",
+    ...(unrestricted ? [] : roster).map(
       (a, i) => "Buyer " + (i + 1) + " · " + a + (a === user ? " (you)" : ""),
     ),
     "Auction · " + q.target,
@@ -328,9 +373,12 @@ async function refresh() {
       : actions.length
         ? "Sign only after checking the auction and deadline."
         : "No action available. Refresh after the next change.";
-  if (!invited && !s && phase === 1n && before)
+  if (!eligible && !s && phase === 1n && before)
     $("hint").textContent =
       "This address is outside the buyer list. Select the correct extension at the top, then Choose account and connect one of the three addresses above.";
+  if (phase === 1n && before && count === 3n)
+    $("hint").textContent =
+      "All three slots are filled. Refresh after the deadline to compute the outcome.";
   $("amountBox").hidden = !actions.includes("open") && !actions.includes("bid");
   $("caption").textContent =
     (s ? "Private reserve" : "Sealed bid") + " in cUSDCMock";
@@ -447,10 +495,6 @@ $("hash").oninput = () => {
   $("status").textContent = "";
 };
 const jobs = {
-  prove: async () => {
-    const index = await prove(signer, user, verify);
-    note("Buyer " + index + " verified · " + user);
-  },
   use: () => connect($("address").value),
   choose,
   connect,

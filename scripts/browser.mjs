@@ -1,6 +1,6 @@
 import { chromium } from "playwright";
 import { preview } from "vite";
-import { Interface, Wallet, getBytes } from "ethers";
+import { Interface } from "ethers";
 import assert from "node:assert/strict";
 import cfg from "../deployments/97.json" with { type: "json" };
 const server = process.env.SITE
@@ -72,6 +72,11 @@ try {
   await page.fill("#hash", "invalid");
   await page.click("#load");
   await page.getByText(/Enter a deployment/).waitFor();
+  assert.equal(await page.inputValue("#access"), "open");
+  assert(await page.isHidden("#invites"));
+  assert.equal(await page.locator("#prove").count(), 0);
+  await page.selectOption("#access", "invite");
+  assert(await page.isVisible("#invites"));
   for (const id of ["a", "b", "c"])
     await page.fill("#" + id, "0x2222222222222222222222222222222222222222");
   await page.click("#deploy");
@@ -112,60 +117,9 @@ try {
   await page.click("#use");
   await page.getByText(/Connected · 0x4444/).waitFor();
   console.log("Second account selected and verified");
-  const buyers = Array.from({ length: 3 }, () => Wallet.createRandom());
-  await page.exposeFunction("signCheck", (i, msg) =>
-    buyers[i].signMessage(getBytes(msg)),
-  );
-  await page.evaluate(
-    (addresses) => {
-      const original = window.ethereum.request;
-      window.ethereum.request = async (req) => {
-        if (["eth_accounts", "eth_requestAccounts"].includes(req.method))
-          return addresses;
-        if (req.method === "personal_sign")
-          return window.signCheck(
-            window.wrong
-              ? 1
-              : addresses.findIndex(
-                  (a) => a.toLowerCase() === req.params[1].toLowerCase(),
-                ),
-            req.params[0],
-          );
-        return original(req);
-      };
-    },
-    buyers.map((b) => b.address),
-  );
-  await page.selectOption("#wallet", { index: 0 });
-  await page.click("#resetChecks");
-  await page.click("#connect");
-  await page.evaluate(() => (window.wrong = true));
-  await page.click("#prove");
-  await page.getByText(/signing address differs/).waitFor();
-  assert.equal(await page.inputValue("#a"), "");
-  await page.evaluate(() => (window.wrong = false));
-  for (let i = 0; i < 3; i++) {
-    await page.selectOption("#address", { index: i });
-    await page.click("#use");
-    await page.click("#prove");
-    await page
-      .getByText("Buyer " + (i + 1) + " verified", { exact: false })
-      .waitFor();
-    assert.equal(await page.inputValue("#" + "abc"[i]), buyers[i].address);
-  }
-  await page.reload();
-  assert.equal(
-    (await page.textContent("#checks")).match(/verified until/g).length,
-    3,
-  );
-  await page.click("#connect");
-  await page.fill("#b", "0x2222222222222222222222222222222222222222");
-  await page.click("#deploy");
-  await page.getByText(/Check all three buyer wallets/).waitFor();
-  assert(!(await page.evaluate(() => calls.includes("eth_sendTransaction"))));
-  console.log(
-    "Three disposable signatures, mismatched signer, reload and edited roster checked without transactions",
-  );
+  await page.selectOption("#access", "open");
+  assert(await page.isHidden("#invites"));
+  console.log("Open by default, optional invitations, no buyer signatures");
   assert.deepEqual(errors, []);
   console.log(
     "Mock wallet: switch rejection, connection, invalid hash, duplicate roster and wrong-chain write guard passed",

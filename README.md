@@ -1,8 +1,8 @@
 # Tacitum
 
-A treasury escrows one public token lot. Three invited wallets can submit sealed offers. The seller cannot choose which funded bid wins.
+A treasury escrows one public token lot. Accept up to three sealed offers through a public link or restrict participation to three addresses. The seller cannot choose which funded bid wins.
 
-**BSC testnet pilot.** [Wallet walkthrough](USAGE.md) · [Read-only probe](evidence/bsc-probe.txt) · [Network settings](deployments/97.json). No reference auction has been broadcast. The local suite uses simulated FHE. The desk uses an injected wallet and Zama SDK for chain 97.
+**BSC testnet pilot.** [Wallet walkthrough](USAGE.md) · [Read-only probe](evidence/bsc-probe.txt) · [Network settings](deployments/97.json). The new open mode is a testnet pilot. The local suite uses simulated FHE. The desk uses an injected wallet and Zama SDK for chain 97.
 
 ## Reproduce
 
@@ -30,12 +30,12 @@ The second bidder wins and pays 200. All 600 deposited units are accounted for. 
 
 ## Contract lifecycle
 
-1. Deploy [one contract](packages/contracts/src/Tacitum.sol) per sale with a fixed lot, deadline and three distinct buyer addresses. The seller approves the lot and calls createRFQ with an encrypted reserve. The contract checks the incoming lot balance.
-2. Each invited buyer authorizes the contract as a temporary cash operator and calls submitBid once. Only actual ERC-7984 credit counts. A zero transfer uses the wallet's slot but cannot qualify.
+1. Deploy [one contract](packages/contracts/src/Tacitum.sol) per sale with a fixed lot, deadline and either open access or three invited addresses. The seller approves the lot and calls createRFQ with an encrypted reserve. The contract checks the incoming lot balance.
+2. Each eligible buyer authorizes the contract as a temporary cash operator and calls submitBid once. Only actual ERC-7984 credit counts. A zero transfer uses the wallet's slot but cannot qualify.
 3. After close, anyone can call finalizeRFQ. Two positive deposits are required. The earliest highest offer wins if it meets reserve. The price is the higher of reserve and second place, including ties.
 4. Anyone can relay the outcome with resolve. The contract checks a signed decryption covering its own address and the computed result. Zero means no sale. The contract assigns the lot and cash credits together.
 5. Call claimLot and claimCash separately. Cash credit falls by the amount actually moved. Check balances after each attempt. The seller can cancel before any submission. Anyone can expire an unresolved auction one hour after the bidding deadline.
 
 See [assumptions and release gates](SECURITY.md), [product evidence](ANALYSIS.md) and [attribution](ATTRIBUTION.md).
 
-[Local test log](evidence/local-test.txt) · 21 passing on 31 December 2026.
+[Local test log](evidence/local-test.txt) · 23 passing on 31 December 2026.

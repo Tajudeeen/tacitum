@@ -12,9 +12,9 @@ describe("Single-lot RFQ / local FHE simulation", function () {
     const data = await fhevm.createEncryptedInput(q.target, user.address).add64(amount).encrypt();
     return [data.handles[0], data.inputProof];
   }
-  async function open(reserve = 150) {
+  async function open(reserve = 150, unrestricted = false) {
     end = (await ethers.provider.getBlock("latest")).timestamp + 100;
-    q = await ethers.deployContract("Tacitum", [lot.target, cash.target, 10, end, buyers.map(u=>u.address)]);
+    q = await ethers.deployContract("Tacitum", [lot.target, cash.target, 10, end, unrestricted, buyers.map(u=>unrestricted?ethers.ZeroAddress:u.address)]);
     await send(lot.approve(q.target, 10));
     await send(q.createRFQ(...await input(s, reserve)));
     for (const u of buyers) await send(cash.connect(u).setOperator(q.target, end));
@@ -133,5 +133,36 @@ describe("Single-lot RFQ / local FHE simulation", function () {
     await send(q.connect(a).claimCash());
     assert.equal(await lot.balanceOf(s.address),1000n);
     assert.equal(await read(cash,cash.confidentialBalanceOf(a.address),a),1000n);
+  });
+
+  it("opens without invites, excludes seller, blocks repeats and caps at three",async()=>{
+    await open(150,true);
+    assert.equal(await q.publicBidding(),true);
+    await assert.rejects(bid(s,400),/ineligible/);
+    await bid(a,100);
+    await assert.rejects(bid(a,101),/ineligible/);
+    await bid(b,300);
+    await bid(c,200);
+    await assert.rejects(bid(x,400),/full/);
+    const proof=await freezeAfterBids();
+    await send(q.connect(x).resolve(2,proof));
+    await send(q.connect(b).claimLot());
+    await send(q.claimCash());
+    assert.equal(await lot.balanceOf(b.address),10n);
+    assert.equal(await read(cash,cash.confidentialBalanceOf(s.address),s),200n);
+  });
+  async function freezeAfterBids(){
+    await at(end);
+    await send(q.connect(x).finalizeRFQ());
+    return (await fhevm.publicDecrypt([await q.outcome(),await q.domain()])).decryptionProof;
+  }
+  it("rejects outsiders and ambiguous access settings",async()=>{
+    await open();
+    await assert.rejects(bid(x,200),/ineligible/);
+    for (const [mode,list,reason] of [
+      [true,buyers.map(u=>u.address),/unexpected roster/],
+      [false,Array(3).fill(ethers.ZeroAddress),/roster/],
+      [false,[a.address,b.address,b.address],/roster/]
+    ]) await assert.rejects(ethers.deployContract("Tacitum",[lot.target,cash.target,10,end,mode,list]),reason);
   });
 });

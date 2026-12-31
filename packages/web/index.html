@@ -162,7 +162,7 @@
       ></label>
       <button id="use">Use selected address</button>
     </div>
-    <h1>One lot. Three sealed bids.</h1>
+    <h1>One lot. Sealed bids.</h1>
     <p>
       Highest funded bid wins 10 tLOT. Pay the higher of the reserve and second
       bid. At least two funded bids are required. Ties go to the first accepted
@@ -177,21 +177,6 @@
       BNB.
     </div>
     <a id="receipt" target="_blank" rel="noopener"></a>
-    <section id="preflight">
-      <small>PRE-FLIGHT / NO GAS</small>
-      <h2>Check buyer wallets</h2>
-      <p>
-        Connect each buyer in this tab and sign a wallet check. Each verified
-        address fills a buyer slot below. Switch back to the seller only after
-        all three checks pass. Checks expire in one hour.
-      </p>
-      <button id="prove" class="primary">Verify connected buyer</button>
-      <button id="resetChecks">Clear buyer list</button>
-      <pre
-        id="checks"
-        style="white-space: pre-wrap; overflow-wrap: anywhere"
-      ></pre>
-    </section>
     <section>
       <h2>Open an auction</h2>
       <label
@@ -208,13 +193,27 @@
         <small>01 / SELLER</small>
         <h2>Start a test sale</h2>
         <p>
-          Deploy a new auction and mint 10 test lot tokens to your wallet.
-          Invite three different buyers. The clock starts at setup.
+          Deploy a new auction and mint 10 test lot tokens to your wallet. The
+          clock starts at deployment. Approve the lot and open the sale before
+          sharing.
         </p>
-        <label>Buyer 1<input id="a" /></label
-        ><label>Buyer 2<input id="b" /></label
-        ><label>Buyer 3<input id="c" /></label
-        ><label
+        <label
+          >Bidding access
+          <select id="access">
+            <option value="open">Open bidding</option>
+            <option value="invite">Invite only</option>
+          </select></label
+        >
+        <p id="accessHelp">
+          Any wallet except the seller can bid. The first three submissions take
+          the slots, even if a payment fails.
+        </p>
+        <div id="invites" hidden>
+          <label>Buyer 1<input id="a" /></label
+          ><label>Buyer 2<input id="b" /></label
+          ><label>Buyer 3<input id="c" /></label>
+        </div>
+        <label
           >Bidding period in minutes<input
             type="number"
             id="minutes"
@@ -246,6 +245,10 @@
     </div>
     <section id="desk" hidden>
       <h2 id="role"></h2>
+      <div id="shareBox" hidden>
+        <label>Auction link<input id="link" readonly /></label
+        ><button id="share">Copy auction link</button>
+      </div>
       <p id="hint"></p>
       <div id="amountBox">
         <label id="caption" for="amount">Amount in cUSDCMock</label

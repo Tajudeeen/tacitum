@@ -14,6 +14,7 @@ contract Tacitum is ReentrancyGuard {
     using SafeERC20 for IERC20Metadata;
     enum Phase { Draft, Open, Pending, Closed }
     Phase public phase;
+    bool public immutable publicBidding;
     address public immutable seller;
     IERC20Metadata public immutable lot;
     IERC7984 public immutable cash;
@@ -33,7 +34,7 @@ contract Tacitum is ReentrancyGuard {
     event Resolved(address indexed recipient);
     event CashClaimAttempt(address indexed recipient);
 
-    constructor(IERC20Metadata asset, IERC7984 payment, uint256 units, uint256 deadline, address[3] memory roster) {
+    constructor(IERC20Metadata asset, IERC7984 payment, uint256 units, uint256 deadline, bool unrestricted, address[3] memory roster) {
         if (block.chainid == 31337) {
             FHE.setCoprocessor(ZamaConfig.getEthereumCoprocessorConfig());
         } else {
@@ -51,8 +52,13 @@ contract Tacitum is ReentrancyGuard {
         size = units;
         end = deadline;
         timeout = deadline + 1 hours;
+        publicBidding = unrestricted;
         for (uint256 i; i < 3; ++i) {
             address a = roster[i];
+            if (unrestricted) {
+                require(a == address(0), "unexpected roster");
+                continue;
+            }
             require(a != address(0) && a != seller && a != address(this) && !invited[a], "roster");
             invited[a] = true;
         }
@@ -71,7 +77,9 @@ contract Tacitum is ReentrancyGuard {
 
     function submitBid(externalEuint64 input, bytes calldata proof) external nonReentrant {
         require(phase == Phase.Open && block.timestamp < end, "closed");
-        require(invited[msg.sender] && !FHE.isInitialized(deposit[msg.sender]), "ineligible");
+        require(msg.sender != seller && (publicBidding || invited[msg.sender]), "ineligible");
+        require(!FHE.isInitialized(deposit[msg.sender]), "ineligible");
+        require(buyers.length < 3, "full");
         require(proof.length != 0, "missing proof");
         euint64 requested = FHE.fromExternal(input, proof);
         FHE.allowTransient(requested, address(cash));

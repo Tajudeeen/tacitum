@@ -117,6 +117,15 @@ await simulate("Tacitum", [
   cfg.wrapper,
   10000000,
   Number(block.timestamp) + 7200,
+  true,
+  Array(3).fill(ZeroAddress),
+]);
+await simulate("Tacitum", [
+  ZeroAddress,
+  cfg.wrapper,
+  10000000,
+  Number(block.timestamp) + 7200,
+  false,
   [1, 2, 3].map(() => Wallet.createRandom().address),
 ]);
 await simulate("Probe", [ZeroHash, "0x"]);
