@@ -1,2 +1,5 @@
 360px and desktop layout, absent wallet passed
+Selected second wallet and verified its active address
+Second account selected and verified
+Three disposable signatures, mismatched signer, reload and edited roster checked without transactions
 Mock wallet: switch rejection, connection, invalid hash, duplicate roster and wrong-chain write guard passed

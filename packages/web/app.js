@@ -1,3 +1,4 @@
+import { prove, requireChecked } from "./preflight.js";
 import {
   BrowserProvider,
   Contract,
@@ -201,6 +202,7 @@ async function deploy() {
     new Set([...roster, user, ZeroAddress]).size === 5,
     "Enter three distinct buyers other than yourself.",
   );
+  requireChecked(roster);
   const minutes = Number($("minutes").value);
   check(
     Number.isInteger(minutes) && minutes >= 10 && minutes <= 1440,
@@ -445,6 +447,10 @@ $("hash").oninput = () => {
   $("status").textContent = "";
 };
 const jobs = {
+  prove: async () => {
+    const index = await prove(signer, user, verify);
+    note("Buyer " + index + " verified · " + user);
+  },
   use: () => connect($("address").value),
   choose,
   connect,
@@ -480,7 +486,9 @@ for (const [id, fn] of Object.entries(jobs))
           ? "Wallet request declined."
           : ["open", "bid", "resolve", "read", "balance"].includes(id)
             ? "Request failed. Check the account, permissions, network and deadline. No private details displayed."
-            : e.shortMessage || String(e.message).slice(0, 160),
+            : id === "prove" && e.code
+              ? "Wallet check failed. Confirm the selected address and try again."
+              : e.shortMessage || String(e.message).slice(0, 160),
         true,
       );
     } finally {

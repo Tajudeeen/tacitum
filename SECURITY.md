@@ -14,3 +14,7 @@ Addresses, order, timing, asset pair, lot, outcome and claims are observable. On
 - Test stalled or partial outgoing transfers, zero-value retries, confirmation delays and wallet recovery on the intended network. An event alone does not prove cash moved.
 - Recheck dependencies before live use. Installation flagged the local mock utilities and relayer SDK as deprecated. The pinned Hardhat plugin uses those versions.
 - Stop release if the seller can change the result, an unfunded bid can win, or recovery cannot reconcile all balances.
+
+## Buyer check
+
+The desk verifies a personal message from each selected EOA locally. It includes the origin, chain, address, expiry and a fresh random challenge. Only addresses and expiry times are retained in session storage. Signatures are discarded. This is an operator error check for one tester controlling four accounts, not an on-chain authorization or independent attestation. Local state can be edited or cleared. The check cannot establish distinct human identities, available funds, wallet decryption support or future participation. Never import someone else's keys to complete it. Independent participants need a separate invitation flow. Existing auctions and the on-chain roster rules are unchanged.
