@@ -87,7 +87,10 @@ try {
       async request(req) {
         if (req.method === "wallet_requestPermissions") return [];
         if (["eth_accounts", "eth_requestAccounts"].includes(req.method))
-          return ["0x3333333333333333333333333333333333333333"];
+          return [
+            "0x3333333333333333333333333333333333333333",
+            "0x4444444444444444444444444444444444444444",
+          ];
         return window.ethereum.request(req);
       },
     };
@@ -105,6 +108,10 @@ try {
   await page.click("#choose");
   await page.getByText(/Connected · 0x3333/).waitFor();
   console.log("Selected second wallet and verified its active address");
+  await page.selectOption("#address", { index: 1 });
+  await page.click("#use");
+  await page.getByText(/Connected · 0x4444/).waitFor();
+  console.log("Second account selected and verified");
   assert.deepEqual(errors, []);
   console.log(
     "Mock wallet: switch rejection, connection, invalid hash, duplicate roster and wrong-chain write guard passed",

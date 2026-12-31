@@ -87,6 +87,8 @@ picker.onchange = () => {
   const selected = wallets[Number(picker.value)];
   sessionStorage.setItem("walletId", selected.key);
   eth = selected.wallet;
+  $("accounts").hidden = true;
+  $("address").replaceChildren();
   user = undefined;
   q = null;
   clearPrivate();
@@ -121,16 +123,42 @@ async function verify() {
     "Switch to BSC testnet (97).",
   );
   check(
-    getAddress((await eth.request({ method: "eth_accounts" }))[0]) === user,
+    (await eth.request({ method: "eth_accounts" }))
+      .map((a) => getAddress(a.toLowerCase()))
+      .includes(user) && $("address").value === user,
     "Wallet changed. Reconnect.",
   );
 }
-async function connect() {
+$("address").onchange = () => {
+  clearPrivate();
+  user = undefined;
+  q = null;
+  $("desk").hidden = true;
+  $("status").textContent = "";
+  $("connect").textContent = "Connect wallet";
+  note("Click Use selected address to verify it.");
+};
+async function connect(selected) {
   check(
     eth,
     "Open this page in a browser with an injected wallet, such as MetaMask.",
   );
-  await eth.request({ method: "eth_requestAccounts" });
+  user = undefined;
+  q = null;
+  clearPrivate();
+  $("desk").hidden = true;
+  $("status").textContent = "";
+  const accounts = (await eth.request({ method: "eth_requestAccounts" })).map(
+    (a) => getAddress(a.toLowerCase()),
+  );
+  check(
+    accounts.length && (!selected || accounts.includes(selected)),
+    "Authorize this account in the wallet.",
+  );
+  $("address").replaceChildren(...accounts.map((a) => new Option(a, a)));
+  $("address").value = selected || accounts[0];
+  $("accounts").hidden = false;
+
   if (BigInt(await eth.request({ method: "eth_chainId" })) !== 97n) {
     await eth.request({
       method: "wallet_switchEthereumChain",
@@ -139,7 +167,7 @@ async function connect() {
     return;
   }
   provider = new BrowserProvider(eth);
-  signer = await provider.getSigner();
+  signer = await provider.getSigner($("address").value);
   const account = await signer.getAddress();
   base = new Contract(cfg.mock, token, signer);
   cash = new Contract(cfg.wrapper, wrapper, signer);
@@ -252,6 +280,13 @@ async function refresh() {
     before = now < end,
     expired = now >= timeout,
     s = seller === user;
+  const listed = roster.includes(user);
+  $("desk").hidden = true;
+  await verify();
+  check(
+    listed === invited,
+    "Wallet RPC disagrees with the deployment roster. Switch BSC testnet RPC and reconnect. Signing blocked.",
+  );
   const count = await q.bidCount();
   const actions = [];
   if (phase === 0n && s && before)
@@ -314,7 +349,25 @@ async function send(fn) {
 }
 async function sdkAction(id) {
   const { makeSDK } = await import("./sdk.js");
-  const sdk = makeSDK(eth);
+  const source = eth,
+    account = user;
+  const sdk = makeSDK(
+    new Proxy(source, {
+      get(target, key) {
+        if (key === "request")
+          return async (req) => {
+            if (["eth_accounts", "eth_requestAccounts"].includes(req.method)) {
+              await verify();
+              check(account === user, "Account changed");
+              return [account];
+            }
+            return target.request(req);
+          };
+        const value = target[key];
+        return typeof value === "function" ? value.bind(target) : value;
+      },
+    }),
+  );
   try {
     if (id === "resolve") {
       const result = await sdk.decryption.decryptPublicValues([
@@ -392,6 +445,7 @@ $("hash").oninput = () => {
   $("status").textContent = "";
 };
 const jobs = {
+  use: () => connect($("address").value),
   choose,
   connect,
   deploy,
@@ -418,7 +472,7 @@ for (const [id, fn] of Object.entries(jobs))
     clearOutput();
     note("Checking wallet and network…");
     try {
-      if (id !== "connect" && id !== "choose") await verify();
+      if (id !== "connect" && id !== "choose" && id !== "use") await verify();
       await fn();
     } catch (e) {
       note(
