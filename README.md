@@ -1,1 +1,41 @@
-# tacitum
+# Tacitum
+
+A treasury escrows one public token lot. Three invited wallets can submit sealed offers. The seller cannot choose which funded bid wins.
+
+**Local prototype only.** No BSC deployment, live assets or wallet UI. The Hardhat FHE simulator exercises the Solidity flow with mock proofs. It provides no real confidentiality.
+
+## Reproduce
+
+Use Node 24 and pnpm 11.25.0 from the repository root.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm check
+```
+
+The check compiles Solidity 0.8.30 and runs the [auction tests](packages/contracts/test/auction.js). No RPC URL, wallet key or faucet is needed. The local compiler and Hardhat harness let us reuse Matchlock's mock setup while testing encrypted operations. Foundry coverage is pending.
+
+## Follow the money
+
+All numbers below are raw fixture units. The lot is 10 units. The private reserve is 150.
+
+| Wallet | Cash deposited | Cash withdrawn | Lot withdrawn |
+| --- | ---: | ---: | ---: |
+| First bidder | 100 | 100 | 0 |
+| Second bidder | 300 | 100 | 10 |
+| Third bidder | 200 | 200 | 0 |
+| Seller | 0 | 200 | 0 |
+
+The second bidder wins and pays 200. All 600 deposited units are accounted for. Raising the reserve to 350 returns the lot to the seller and every deposit to its owner.
+
+## Contract lifecycle
+
+1. Deploy [one contract](packages/contracts/src/Tacitum.sol) per sale with a fixed lot, deadline and three distinct buyer addresses. The seller approves the lot and calls createRFQ with an encrypted reserve. The contract checks the incoming lot balance.
+2. Each invited buyer authorizes the contract as a temporary cash operator and calls submitBid once. Only actual ERC-7984 credit counts. A zero transfer uses the wallet's slot but cannot qualify.
+3. After close, anyone can call finalizeRFQ. Two positive deposits are required. The earliest highest offer wins if it meets reserve. The price is the higher of reserve and second place, including ties.
+4. Anyone can relay the outcome with resolve. The contract checks a signed decryption covering its own address and the computed result. Zero means no sale. The contract assigns the lot and cash credits together.
+5. Call claimLot and claimCash separately. Cash credit falls by the amount actually moved. Check balances after each attempt. The seller can cancel before any submission. Anyone can expire an unresolved auction one hour after the bidding deadline.
+
+See [assumptions and release gates](SECURITY.md), [product evidence](ANALYSIS.md) and [attribution](ATTRIBUTION.md).
+
+[Local test log](evidence/local-test.txt) · 21 passing on 31 December 2026.

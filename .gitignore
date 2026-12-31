@@ -1,0 +1,8 @@
+node_modules/
+artifacts/
+cache/
+fhevmTemp/
+.env*
+!.env.example
+coverage/
+out/

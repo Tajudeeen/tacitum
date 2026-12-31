@@ -1,0 +1,10 @@
+{
+  "name": "tacitum",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "build": "cd packages/contracts && hardhat compile",
+    "test": "cd packages/contracts && hardhat test",
+    "check": "cd packages/contracts && hardhat compile && hardhat test --no-compile"
+  }
+}
