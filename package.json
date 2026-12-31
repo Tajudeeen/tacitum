@@ -3,8 +3,11 @@
   "private": true,
   "packageManager": "pnpm@11.25.0",
   "scripts": {
-    "build": "cd packages/contracts && hardhat compile",
+    "build": "cd packages/contracts && hardhat compile && cd ../web && vite build",
     "test": "cd packages/contracts && hardhat test",
-    "check": "cd packages/contracts && hardhat compile && hardhat test --no-compile"
+    "check": "cd packages/contracts && hardhat compile && hardhat test --no-compile && cd ../web && vite build",
+    "dev": "cd packages/contracts && hardhat compile && cd ../web && vite",
+    "probe": "node scripts/probe.mjs --input",
+    "browser": "node scripts/browser.mjs"
   }
 }

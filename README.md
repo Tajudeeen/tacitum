@@ -2,7 +2,7 @@
 
 A treasury escrows one public token lot. Three invited wallets can submit sealed offers. The seller cannot choose which funded bid wins.
 
-**Local prototype only.** No BSC deployment, live assets or wallet UI. The Hardhat FHE simulator exercises the Solidity flow with mock proofs. It provides no real confidentiality.
+**BSC testnet pilot.** [Wallet walkthrough](USAGE.md) · [Read-only probe](evidence/bsc-probe.txt) · [Network settings](deployments/97.json). No reference auction has been broadcast. The local suite uses simulated FHE. The desk uses an injected wallet and Zama SDK for chain 97.
 
 ## Reproduce
 
@@ -13,7 +13,7 @@ pnpm install --frozen-lockfile
 pnpm check
 ```
 
-The check compiles Solidity 0.8.30 and runs the [auction tests](packages/contracts/test/auction.js). No RPC URL, wallet key or faucet is needed. The local compiler and Hardhat harness let us reuse Matchlock's mock setup while testing encrypted operations. Foundry coverage is pending.
+The check compiles Solidity 0.8.30 and runs the [auction tests](packages/contracts/test/auction.js). The local check also builds the browser desk. No RPC URL, wallet key or faucet is needed. Run pnpm dev for local development, pnpm browser for Chromium checks after building and pnpm probe for the optional online read-only test. The local compiler and Hardhat harness let us reuse Matchlock's mock setup while testing encrypted operations. Foundry coverage is pending.
 
 ## Follow the money
 

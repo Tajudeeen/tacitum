@@ -1,0 +1,7 @@
+2026-12-31T04:09:28.831Z chain 97 block 151618500 read-only
+Six configured addresses have code
+Tacitum constructor accepted, runtime bytes 8731
+Probe constructor accepted, runtime bytes 62
+Simulated mint, wrap, transfer, ACL, comparison and public release request
+Probe constructor accepted, runtime bytes 62
+Real synthetic input proof accepted by eth_call. No persistent state.

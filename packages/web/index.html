@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Tacitum · Testnet desk</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: auto;
+        max-width: 1080px;
+        padding: 0 5% 80px;
+        background: #131313;
+        color: #e5e2e1;
+        font:
+          16px/1.45 Arial,
+          sans-serif;
+      }
+      header,
+      footer,
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        padding: 22px 0;
+        border-bottom: 1px solid #444;
+      }
+      strong {
+        letter-spacing: 3px;
+      }
+      small,
+      label,
+      footer,
+      #status,
+      #notice {
+        font: 13px/1.6 monospace;
+        overflow-wrap: anywhere;
+      }
+      small,
+      a,
+      #notice {
+        color: #79ff99;
+      }
+      h1 {
+        font-size: clamp(36px, 6vw, 68px);
+        letter-spacing: -0.05em;
+        line-height: 1.05;
+        margin: 42px 0 16px;
+      }
+      p {
+        color: #b9bbb9;
+        max-width: 690px;
+      }
+      section {
+        padding: 22px;
+        background: #1a1a1a;
+        border: 1px solid #393939;
+        min-width: 0;
+      }
+      h2 {
+        margin: 0 0 14px;
+        font-size: 21px;
+      }
+      input,
+      button {
+        font: inherit;
+        padding: 12px;
+        border: 1px solid #545454;
+        color: inherit;
+        background: #141414;
+        max-width: 100%;
+        border-radius: 3px;
+      }
+      input {
+        width: 100%;
+        margin: 5px 0 12px;
+      }
+      button {
+        cursor: pointer;
+        margin: 4px 0;
+      }
+      button:hover,
+      button:focus-visible {
+        border-color: #00ff41;
+      }
+      button.primary {
+        background: #00ff41;
+        color: #121212;
+        font-weight: bold;
+      }
+      button:disabled {
+        opacity: 0.48;
+        cursor: default;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin: 18px 0;
+      }
+      #status,
+      #private {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      #notice {
+        min-height: 45px;
+        padding: 10px 0;
+      }
+      #notice.warn {
+        color: #ffc46b;
+      }
+      footer {
+        margin-top: 28px;
+      }
+      #receipt {
+        display: block;
+        overflow-wrap: anywhere;
+      }
+      #private {
+        color: #92ffad;
+      }
+      @media (max-width: 710px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        section {
+          padding: 16px;
+        }
+        header {
+          gap: 6px;
+        }
+        button {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>◩ TACITUM</strong><small>BSC TESTNET / 97</small
+      ><button class="primary" id="connect">Connect wallet</button>
+    </header>
+    <h1>One lot. Three sealed bids.</h1>
+    <p>
+      Highest funded bid wins 10 tLOT. Pay the higher of the reserve and second
+      bid. At least two funded bids are required. Ties go to the first accepted
+      bid.
+    </p>
+    <small
+      >TEST ASSETS ONLY · Wallet addresses, timing and the result are public.
+      The price can reveal a bid.</small
+    >
+    <div id="notice" role="status">
+      Connect a test wallet to verify the network. Each transaction costs test
+      BNB.
+    </div>
+    <a id="receipt" target="_blank" rel="noopener"></a>
+    <section>
+      <h2>Open an auction</h2>
+      <label
+        >Deployment transaction hash<input
+          id="hash"
+          placeholder="0x…"
+          autocomplete="off" /></label
+      ><button id="load">Verify and open</button>
+      <button id="refresh">Refresh</button>
+      <div id="status"></div>
+    </section>
+    <div class="grid" id="setup">
+      <section>
+        <small>01 / SELLER</small>
+        <h2>Start a test sale</h2>
+        <p>
+          Deploy a new auction and mint 10 test lot tokens to your wallet.
+          Invite three different buyers. The clock starts at setup.
+        </p>
+        <label>Buyer 1<input id="a" /></label
+        ><label>Buyer 2<input id="b" /></label
+        ><label>Buyer 3<input id="c" /></label
+        ><label
+          >Bidding period in minutes<input
+            type="number"
+            id="minutes"
+            value="60"
+            min="10"
+            max="1440"
+        /></label>
+        <button id="deploy" class="primary">Deploy on testnet</button>
+      </section>
+      <section>
+        <small>02 / BUYER</small>
+        <h2>Prepare test cash</h2>
+        <p>
+          Mint public USDCMock, approve the wrapper and wrap into cUSDCMock.
+          These public steps expose the funding amount. Skip them if you already
+          have enough.
+        </p>
+        <button id="mint">Mint 10 USDCMock</button>
+        <button id="approve">Approve 10</button>
+        <button id="wrap">Wrap 10</button>
+        <p>
+          <a href="https://www.bnbchain.org/en/testnet-faucet"
+            >Get test BNB ↗</a
+          >
+        </p>
+        <button id="balance">Read private balance</button>
+        <p id="private"></p>
+      </section>
+    </div>
+    <section id="desk" hidden>
+      <h2 id="role"></h2>
+      <p id="hint"></p>
+      <div id="amountBox">
+        <label id="caption" for="amount">Amount in cUSDCMock</label
+        ><input
+          id="amount"
+          type="password"
+          inputmode="decimal"
+          autocomplete="off"
+          placeholder="0.00"
+        />
+      </div>
+      <div id="actions">
+        <button id="lot">Approve 10 tLOT</button>
+        <button id="open">Encrypt reserve and open</button>
+        <button id="operator">Authorize until close</button>
+        <button id="bid">Encrypt and submit bid</button>
+        <button id="read">Read my deposit and credit</button>
+        <button id="cancel">Cancel before bids</button>
+        <button id="finalize">Compute outcome</button>
+        <button id="resolve">Verify proof and settle</button>
+        <button id="expire">Refund after timeout</button>
+        <button id="claimCash">Withdraw cash credit</button>
+        <button id="claimLot">Collect lot</button>
+      </div>
+      <p id="values"></p>
+    </section>
+    <footer>
+      <a href="https://github.com/Tajudeeen/tacitum">Source and limitations ↗</a
+      ><a
+        href="https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78"
+        >Payment wrapper ↗</a
+      >
+    </footer>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

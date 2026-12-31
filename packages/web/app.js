@@ -1,0 +1,380 @@
+import {
+  BrowserProvider,
+  Contract,
+  ContractFactory,
+  ZeroAddress,
+  ZeroHash,
+  getAddress,
+  parseUnits,
+  formatUnits,
+  AbiCoder,
+} from "ethers";
+import cfg from "../../deployments/97.json";
+import artifact from "../contracts/artifacts/src/Tacitum.sol/Tacitum.json";
+const $ = (id) => document.getElementById(id);
+const eth = window.ethereum;
+let provider,
+  signer,
+  user,
+  cash,
+  base,
+  q,
+  lot,
+  end,
+  hash,
+  busy = false,
+  epoch = 0;
+const ten = 10000000n;
+const token = [
+  "function balanceOf(address) view returns(uint256)",
+  "function approve(address,uint256) returns(bool)",
+  "function allowance(address,address) view returns(uint256)",
+  "function mint(address,uint256)",
+];
+const wrapper = [
+  "function isOperator(address,address) view returns(bool)",
+  "function underlying() view returns(address)",
+  "function rate() view returns(uint256)",
+  "function decimals() view returns(uint8)",
+  "function wrap(address,uint256) returns(bytes32)",
+  "function setOperator(address,uint48)",
+  "function confidentialBalanceOf(address) view returns(bytes32)",
+];
+function note(msg, warn = false) {
+  $("notice").textContent = msg;
+  $("notice").className = warn ? "warn" : "";
+}
+function check(ok, msg) {
+  if (!ok) throw new Error(msg);
+}
+function clearPrivate() {
+  epoch++;
+  for (const id of ["private", "values"]) $(id).textContent = "";
+  $("amount").value = "";
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) clearPrivate();
+});
+for (const event of ["accountsChanged", "chainChanged", "disconnect"])
+  eth?.on?.(event, () => {
+    clearPrivate();
+    location.reload();
+  });
+function receipt(h) {
+  $("receipt").href = "https://testnet.bscscan.com/tx/" + h;
+  $("receipt").textContent = "Transaction ↗ " + h;
+}
+async function verify() {
+  check(user, "Connect a test wallet first.");
+  check(
+    BigInt(await eth.request({ method: "eth_chainId" })) === 97n,
+    "Switch to BSC testnet (97).",
+  );
+  check(
+    getAddress((await eth.request({ method: "eth_accounts" }))[0]) === user,
+    "Wallet changed. Reconnect.",
+  );
+}
+async function connect() {
+  check(
+    eth,
+    "Open this page in a browser with an injected wallet, such as MetaMask.",
+  );
+  await eth.request({ method: "eth_requestAccounts" });
+  if (BigInt(await eth.request({ method: "eth_chainId" })) !== 97n) {
+    await eth.request({
+      method: "wallet_switchEthereumChain",
+      params: [{ chainId: "0x61" }],
+    });
+    return;
+  }
+  provider = new BrowserProvider(eth);
+  signer = await provider.getSigner();
+  const account = await signer.getAddress();
+  base = new Contract(cfg.mock, token, signer);
+  cash = new Contract(cfg.wrapper, wrapper, signer);
+  for (const addr of [
+    cfg.wrapper,
+    cfg.mock,
+    cfg.executor,
+    cfg.kmsContractAddress,
+    cfg.inputVerifierContractAddress,
+    cfg.aclContractAddress,
+  ])
+    check((await provider.getCode(addr)) !== "0x", "Missing testnet contract.");
+  check(
+    (await cash.underlying()) === cfg.mock &&
+      (await cash.rate()) === 1n &&
+      (await cash.decimals()) === 6n,
+    "Unexpected wrapper.",
+  );
+  user = account;
+  await verify();
+  $("connect").textContent = user.slice(0, 6) + "…" + user.slice(-4);
+  note("Connected · " + user);
+  if ($("hash").value) await load();
+}
+function factory() {
+  return new ContractFactory(artifact.abi, artifact.bytecode, signer);
+}
+async function deploy() {
+  const roster = ["a", "b", "c"].map((k) => getAddress($(k).value.trim()));
+  check(
+    new Set([...roster, user, ZeroAddress]).size === 5,
+    "Enter three distinct buyers other than yourself.",
+  );
+  const minutes = Number($("minutes").value);
+  check(
+    Number.isInteger(minutes) && minutes >= 10 && minutes <= 1440,
+    "Choose 10 to 1440 minutes.",
+  );
+  const deadline = (await provider.getBlock("latest")).timestamp + minutes * 60;
+  await verify();
+  const auction = await factory().deploy(
+    ZeroAddress,
+    cfg.wrapper,
+    ten,
+    deadline,
+    roster,
+  );
+  const tx = auction.deploymentTransaction();
+  receipt(tx.hash);
+  $("hash").value = tx.hash;
+  note("Deployment pending. Save the transaction hash.");
+  await tx.wait();
+  await load();
+}
+async function load() {
+  q = null;
+  $("desk").hidden = true;
+  $("status").textContent = "";
+  clearPrivate();
+  const h = $("hash").value.trim();
+  check(/^0x[0-9a-f]{64}$/i.test(h), "Enter a deployment transaction hash.");
+  const [tx, r] = await Promise.all([
+    provider.getTransaction(h),
+    provider.getTransactionReceipt(h),
+  ]);
+  check(
+    tx &&
+      tx.to === null &&
+      r?.status === 1 &&
+      r.contractAddress &&
+      tx.data.startsWith(artifact.bytecode) &&
+      tx.data.length === artifact.bytecode.length + 7 * 64,
+    "Deployment must match this build exactly.",
+  );
+  const instance = new Contract(r.contractAddress, artifact.abi, signer);
+  check(
+    (await instance.cash()) === cfg.wrapper &&
+      (await instance.seller()) === tx.from &&
+      (await instance.size()) === ten,
+    "Unexpected terms.",
+  );
+  const tokenAddress = await instance.lot();
+  lot = new Contract(tokenAddress, token, signer);
+  end = await instance.end();
+  hash = h;
+  q = instance;
+  history.replaceState(null, "", "?tx=" + h);
+  await refresh();
+  note("Verified. Share this page URL with the other test wallets.");
+}
+async function refresh() {
+  check(q, "Verify a deployment first.");
+  const [phase, seller, invited, owner, dep, credit, block, timeout, held] =
+    await Promise.all([
+      q.phase(),
+      q.seller(),
+      q.invited(user),
+      q.lotOwner(),
+      q.deposit(user),
+      q.credit(user),
+      provider.getBlock("latest"),
+      q.timeout(),
+      lot.balanceOf(user),
+    ]);
+  const now = BigInt(block.timestamp),
+    before = now < end,
+    expired = now >= timeout,
+    s = seller === user;
+  const count = await q.bidCount();
+  const actions = [];
+  if (phase === 0n && s && before)
+    actions.push((await lot.allowance(user, q.target)) >= ten ? "open" : "lot");
+  if (phase === 1n && before && invited && dep === ZeroHash)
+    actions.push((await cash.isOperator(user, q.target)) ? "bid" : "operator");
+  if (phase === 1n && s && count === 0n) actions.push("cancel");
+  if (phase === 1n && !before && !expired) actions.push("finalize");
+  if (phase === 2n && !expired) actions.push("resolve");
+  if ((phase === 1n || phase === 2n) && expired) actions.push("expire");
+  if (owner === user) actions.push("claimLot");
+  if (credit !== ZeroHash) actions.push("claimCash");
+  if (credit !== ZeroHash || dep !== ZeroHash) actions.push("read");
+  $("role").textContent = s ? "Seller" : invited ? "Invited buyer" : "Observer";
+  $("status").textContent = [
+    "",
+    "Auction · " + q.target,
+    "Seller · " + seller,
+    "State · " +
+      ["Draft", "Open", "Awaiting proof", "Closed"][Number(phase)] +
+      " · " +
+      count +
+      " submissions",
+    "Close · " + new Date(Number(end) * 1000).toLocaleString(),
+    "Refund timeout · " + new Date(Number(timeout) * 1000).toLocaleString(),
+    "Your tLOT · " + formatUnits(held, 6),
+    "Unclaimed lot · " + (owner === ZeroAddress ? "none" : owner),
+  ].join("\n");
+  $("hint").textContent = actions.includes("operator")
+    ? "Authorize this auction until close, then submit once. Operator permission is not amount-limited. Check your balance first. A failed transfer can use your slot."
+    : phase === 3n
+      ? "Read your credit before withdrawing. Verify the balance afterward. A claim button can remain after full payment."
+      : actions.length
+        ? "Sign only after checking the auction and deadline."
+        : "No action available. Refresh after the next change.";
+  $("amountBox").hidden = !actions.includes("open") && !actions.includes("bid");
+  $("caption").textContent =
+    (s ? "Private reserve" : "Sealed bid") + " in cUSDCMock";
+  for (const el of $("actions").children) el.hidden = !actions.includes(el.id);
+  $("desk").hidden = false;
+  $("setup").before($("desk"));
+}
+async function send(fn) {
+  await verify();
+  note("Confirm the transaction in your wallet.");
+  const tx = await fn();
+  receipt(tx.hash);
+  note("Waiting for confirmation…");
+  await tx.wait();
+  clearPrivate();
+  note("Confirmed. Check your balances and credits.");
+  if (q) await refresh();
+}
+async function sdkAction(id) {
+  const { makeSDK } = await import("./sdk.js");
+  const sdk = makeSDK(eth);
+  try {
+    if (id === "resolve") {
+      const result = await sdk.decryption.decryptPublicValues([
+        await q.outcome(),
+        await q.domain(),
+      ]);
+      const [index, address] = AbiCoder.defaultAbiCoder().decode(
+        ["uint8", "address"],
+        result.abiEncodedClearValues,
+      );
+      check(address === q.target && index <= 3n, "Unexpected auction proof.");
+      await send(() => q.resolve(index, result.decryptionProof));
+      return;
+    }
+    if (id === "open" || id === "bid") {
+      const str = $("amount").value.trim();
+      $("amount").value = "";
+      check(
+        /^\d+(\.\d{1,6})?$/.test(str),
+        "Enter a positive amount with up to six decimal places.",
+      );
+      const value = parseUnits(str, 6);
+      check(value > 0n && value < 2n ** 64n, "Amount out of range.");
+      const data = await sdk.encrypt({
+        userAddress: user,
+        contractAddress: q.target,
+        values: [{ type: "euint64", value }],
+      });
+      await send(() =>
+        q[id === "open" ? "createRFQ" : "submitBid"](
+          data.encryptedValues[0],
+          data.inputProof,
+        ),
+      );
+      return;
+    }
+    const isCash = id === "balance",
+      target = isCash ? cfg.wrapper : q.target;
+    const fields = isCash
+      ? [["Balance", await cash.confidentialBalanceOf(user)]]
+      : [
+          ["Deposit", await q.deposit(user)],
+          ["Credit", await q.credit(user)],
+        ];
+    const handles = [
+      ...new Set(fields.map((f) => f[1]).filter((h) => h !== ZeroHash)),
+    ];
+    check(handles.length, "No encrypted record yet.");
+    await sdk.permits.grantPermit([target]);
+    const mark = epoch;
+    const values = await sdk.decryption.decryptValues(
+      handles.map((encryptedValue) => ({
+        encryptedValue,
+        contractAddress: target,
+      })),
+    );
+    await verify();
+    check(mark === epoch && !document.hidden, "Private view cleared. Retry.");
+    $(isCash ? "private" : "values").textContent = fields
+      .map(([name, h]) => {
+        if (h === ZeroHash) return name + " pending";
+        check(typeof values[h] === "bigint", "Private read failed.");
+        return name + " " + formatUnits(values[h], 6) + " cUSDCMock";
+      })
+      .join(" · ");
+    note("Private values clear when this tab is hidden.");
+  } finally {
+    sdk.terminate();
+  }
+}
+$("hash").oninput = () => {
+  q = null;
+  clearPrivate();
+  $("desk").hidden = true;
+  $("status").textContent = "";
+};
+const jobs = {
+  connect,
+  deploy,
+  load,
+  refresh: async () => {
+    await refresh();
+    note("Updated from chain.");
+  },
+  mint: () => send(() => base.mint(user, ten)),
+  approve: () => send(() => base.approve(cfg.wrapper, ten)),
+  wrap: () => send(() => cash.wrap(user, ten)),
+  lot: () => send(() => lot.approve(q.target, ten)),
+  operator: () => send(() => cash.setOperator(q.target, end)),
+};
+for (const id of ["balance", "read", "resolve", "open", "bid"])
+  jobs[id] = () => sdkAction(id);
+for (const id of ["cancel", "expire", "claimCash", "claimLot", "finalize"])
+  jobs[id] = () => send(() => q[id === "finalize" ? "finalizeRFQ" : id]());
+$("hash").value = new URLSearchParams(location.search).get("tx") || "";
+for (const [id, fn] of Object.entries(jobs))
+  $(id).onclick = async () => {
+    if (busy) return;
+    busy = true;
+    clearOutput();
+    note("Checking wallet and network…");
+    try {
+      if (id !== "connect") await verify();
+      await fn();
+    } catch (e) {
+      note(
+        e.code === 4001 || e.code === "ACTION_REJECTED"
+          ? "Wallet request declined."
+          : ["open", "bid", "resolve", "read", "balance"].includes(id)
+            ? "Request failed. Check the account, permissions, network and deadline. No private details displayed."
+            : e.shortMessage || String(e.message).slice(0, 160),
+        true,
+      );
+    } finally {
+      busy = false;
+      for (const b of document.querySelectorAll("button,input"))
+        b.disabled = false;
+    }
+  };
+function clearOutput() {
+  for (const b of document.querySelectorAll("button,input")) b.disabled = true;
+  $("private").textContent = "";
+  $("values").textContent = "";
+}

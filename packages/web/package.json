@@ -1,0 +1,14 @@
+{
+  "name": "@tacitum/web",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "ethers": "6.18.0",
+    "@zama-fhe/sdk": "3.10.0",
+    "viem": "2.58.13"
+  },
+  "devDependencies": {
+    "vite": "8.4.6",
+    "playwright": "1.66.1"
+  }
+}

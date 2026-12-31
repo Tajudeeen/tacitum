@@ -1,6 +1,6 @@
 # Local test boundary
 
-Both fixture tokens and the auction require chain 31337. Use disposable local accounts. Never send funds or keys. Only the supplied standard lot and mock confidential cash are in scope. Matching decimals alone cannot establish token safety. A deployment must restrict assets to independently verified implementations.
+The local fixtures require 31337. Chain 97 uses a new fixed-supply public tLOT per auction and a pinned cUSDCMock wrapper. Only disposable test wallets should be used. No mainnet support. Verify the deployment hash and the seller before signing. The page checks the exact creation bytecode and transaction receipt. A changed contract build may require opening the original version to recover an older auction. The operator permission is time-limited but has no token amount limit. The auction permits one pull per invited buyer using a caller-bound proof. The wrapper and network infrastructure remain trusted.
 
 The seller chooses the roster, assets and terms before opening. Wallet uniqueness does not prevent one person controlling several bidders. An invited wallet can waste its own slot. There is no protection against collusion or transaction ordering.
 

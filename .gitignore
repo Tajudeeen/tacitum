@@ -6,3 +6,4 @@ fhevmTemp/
 !.env.example
 coverage/
 out/
+dist/

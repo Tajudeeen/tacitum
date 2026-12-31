@@ -1,0 +1,90 @@
+import { chromium } from "playwright";
+import { preview } from "vite";
+import { Interface } from "ethers";
+import assert from "node:assert/strict";
+import cfg from "../deployments/97.json" with { type: "json" };
+const server = process.env.SITE
+  ? null
+  : await preview({
+      root: "packages/web",
+      preview: { host: "127.0.0.1", port: 4173, strictPort: true },
+    });
+const url = process.env.SITE || "http://127.0.0.1:4173";
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH,
+});
+try {
+  const page = await browser.newPage();
+  page.setDefaultTimeout(12000);
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(url);
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 820 });
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+  }
+  await page.click("#connect");
+  await page.getByText(/injected wallet/).waitFor();
+  console.log("360px and desktop layout, absent wallet passed");
+  const abi = new Interface([
+    "function underlying() view returns(address)",
+    "function rate() view returns(uint256)",
+    "function decimals() view returns(uint8)",
+  ]);
+  const responses = Object.fromEntries(
+    [
+      ["underlying", cfg.mock],
+      ["rate", 1],
+      ["decimals", 6],
+    ].map(([f, v]) => [
+      abi.encodeFunctionData(f),
+      abi.encodeFunctionResult(f, [v]),
+    ]),
+  );
+  await page.addInitScript((replies) => {
+    window.calls = [];
+    window.ethereum = {
+      on() {},
+      request: async ({ method, params }) => {
+        calls.push(method);
+        if (method === "eth_accounts" || method === "eth_requestAccounts")
+          return ["0x1111111111111111111111111111111111111111"];
+        if (method === "eth_chainId") return window.chain || "0x61";
+        if (method === "eth_getCode") return "0xabcd";
+        if (method === "eth_call") return replies[params[0].data];
+        if (method === "wallet_switchEthereumChain")
+          throw Object.assign(new Error("Declined"), { code: 4001 });
+        throw Error("Unexpected " + method);
+      },
+    };
+  }, responses);
+  await page.reload();
+  await page.evaluate(() => (window.chain = "0x1"));
+  await page.click("#connect");
+  await page.getByText(/Wallet request declined/).waitFor();
+  await page.evaluate(() => (window.chain = "0x61"));
+  await page.click("#connect");
+  await page.getByText(/Connected ·/).waitFor();
+  await page.fill("#hash", "invalid");
+  await page.click("#load");
+  await page.getByText(/Enter a deployment/).waitFor();
+  for (const id of ["a", "b", "c"])
+    await page.fill("#" + id, "0x2222222222222222222222222222222222222222");
+  await page.click("#deploy");
+  await page.getByText(/three distinct buyers/).waitFor();
+  await page.evaluate(() => (window.chain = "0x38"));
+  await page.click("#mint");
+  await page.getByText(/Switch to BSC testnet/).waitFor();
+  assert(!(await page.evaluate(() => calls.includes("eth_sendTransaction"))));
+  assert.deepEqual(errors, []);
+  console.log(
+    "Mock wallet: switch rejection, connection, invalid hash, duplicate roster and wrong-chain write guard passed",
+  );
+} finally {
+  await browser.close();
+  await server?.close();
+}

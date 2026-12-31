@@ -2,14 +2,15 @@
 pragma solidity 0.8.30;
 
 import {FHE, ebool, euint8, euint64, eaddress, externalEuint64} from "@fhevm/solidity/lib/FHE.sol";
-import {ZamaEthereumConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
+import {Pilot, PilotLot, WrapperInfo} from "./Pilot.sol";
+import {ZamaConfig} from "@fhevm/solidity/config/ZamaConfig.sol";
 import {IERC7984} from "@openzeppelin/confidential-contracts/interfaces/IERC7984.sol";
 import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
-/// One local RFQ per deployment. Only use the two trusted fixtures.
-contract Tacitum is ReentrancyGuard, ZamaEthereumConfig {
+/// Single auction. Local fixtures or a fixed BSC testnet pair.
+contract Tacitum is ReentrancyGuard {
     using SafeERC20 for IERC20Metadata;
     enum Phase { Draft, Open, Pending, Closed }
     Phase public phase;
@@ -33,7 +34,15 @@ contract Tacitum is ReentrancyGuard, ZamaEthereumConfig {
     event CashClaimAttempt(address indexed recipient);
 
     constructor(IERC20Metadata asset, IERC7984 payment, uint256 units, uint256 deadline, address[3] memory roster) {
-        require(block.chainid == 31337, "local only");
+        if (block.chainid == 31337) {
+            FHE.setCoprocessor(ZamaConfig.getEthereumCoprocessorConfig());
+        } else {
+            Pilot.configure();
+            require(address(asset) == address(0) && units == 10e6 && address(payment) == Pilot.CASH, "pilot pair");
+            WrapperInfo wrapper = WrapperInfo(Pilot.CASH);
+            require(wrapper.underlying() == Pilot.BASE && wrapper.rate() == 1, "wrapper changed");
+            asset = new PilotLot(msg.sender);
+        }
         require(address(asset) != address(payment) && asset.decimals() == 6 && payment.decimals() == 6, "pair");
         require(units > 0 && deadline > block.timestamp, "terms");
         seller = msg.sender;
@@ -73,6 +82,8 @@ contract Tacitum is ReentrancyGuard, ZamaEthereumConfig {
         buyers.push(msg.sender);
         emit Bid(msg.sender);
     }
+
+    function bidCount() external view returns (uint256) { return buyers.length; }
 
     function finalizeRFQ() external nonReentrant {
         require(phase == Phase.Open && block.timestamp >= end && block.timestamp < timeout, "window");

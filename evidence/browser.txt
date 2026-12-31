@@ -1,0 +1,2 @@
+360px and desktop layout, absent wallet passed
+Mock wallet: switch rejection, connection, invalid hash, duplicate roster and wrong-chain write guard passed

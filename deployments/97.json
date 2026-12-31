@@ -1,0 +1,12 @@
+{
+  "chainId": 97,
+  "gatewayChainId": 10901,
+  "relayerUrl": "https://relayer.testnet.zama.org",
+  "aclContractAddress": "0x9Adac873Ae2f737AF011f0778305Cff0B220ac36",
+  "executor": "0x24f6bBCd97E2FE90E43cb9C32B89A9828d8Ece08",
+  "kmsContractAddress": "0x1F7CAD0c05fDED5F988683AdfDB4F242b310cdcB",
+  "inputVerifierContractAddress": "0xDd378841F0125656b97818d9d371e1027Df4c424",
+  "mock": "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC",
+  "wrapper": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  "auctions": []
+}
