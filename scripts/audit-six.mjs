@@ -38,7 +38,7 @@ assert.equal(seller,getAddress(creation.from));
 assert.equal(cash,cfg.wrapper);
 assert(open);
 assert.equal(size,10000000n);
-const snapshotBlock=151948222;
+const snapshotBlock=151950599;
 const logs=await rpc("eth_getLogs",{address:[auction,lot],fromBlock:receipt.blockNumber,toBlock:"0x"+snapshotBlock.toString(16)});
 const events=[];
 function record(address,name,args,label,actor) {
@@ -54,6 +54,30 @@ record(lot,"Transfer",[seller,auction,size],"10 tLOT escrowed",seller);
 const buyers=await Promise.all([0,1,2].map(index=>read("buyers",index)));
 assert.equal(new Set([...buyers,seller]).size,4);
 buyers.forEach((buyer,j)=>record(auction,"Bid",[buyer],"Bid "+(j+1)+" submitted",buyer));
+assert.equal(events.at(-1).block,151948222);
+record(auction,"Resolved",[seller],"No sale · seller assigned lot",seller);
+record(lot,"Transfer",[auction,seller,size],"Seller recovered 10 tLOT",seller);
+buyers.forEach((buyer,j)=>record(auction,"CashClaimAttempt",[buyer],"Buyer "+(j+1)+" cash claim",buyer));
 assert.equal(events.at(-1).block,snapshotBlock);
+await Promise.all(events.slice(6).map(async (event,index)=>{
+  const [receipt,call]=await Promise.all([
+    rpc("eth_getTransactionReceipt",event.tx),rpc("eth_getTransactionByHash",event.tx)
+  ]);
+  assert.equal(receipt.status,"0x1");
+  assert.equal(receipt.transactionHash,event.tx);
+  assert.equal(Number(receipt.blockNumber),event.block);
+  assert.equal(getAddress(receipt.to),auction);
+  assert.equal(getAddress(receipt.from),event.actor);
+  assert.equal(call.hash,event.tx);
+  const method=abi.parseTransaction({data:call.input});
+  assert.equal(method.name,index===0?"resolve":index===1?"claimLot":"claimCash");
+  if (index===0) {
+    assert.equal(method.args[0],0n);
+    assert(receipt.logs.some(l=>getAddress(l.address)===auction &&
+      l.topics[0]===abi.getEvent("PublicDecryptionVerified").topicHash));
+  }
+}));
+assert.equal(await read("phase"),3n);
+assert.equal(await read("lotOwner"),ZeroAddress);
 console.log(JSON.stringify({chainId:97,round:6,access:"Open",tx,auction,seller,lot,units:Number(size),
   runtimeCodeHash:keccak256(runtime),end:Number(end),timeout:Number(timeout),snapshotBlock,events},null,2));

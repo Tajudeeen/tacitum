@@ -10,7 +10,7 @@
   "runtimeCodeHash": "0x4df09c33e7c44802ed04f3eaf2da9540114eb032a49bbf9b5c5078ffb88cabda",
   "end": 1798839356,
   "timeout": 1798842956,
-  "snapshotBlock": 151948222,
+  "snapshotBlock": 151950599,
   "events": [
     {
       "label": "Deployed and minted 10 tLOT",
@@ -46,6 +46,36 @@
       "label": "Bid 3 submitted",
       "tx": "0x38b0014bcc16bffe935e8334aa5dae371cab6bb20815fb826d9d1c3126e41183",
       "block": 151948222,
+      "actor": "0x18CbE78dD359Bb1e4CcC72091DceE429a4e2c747"
+    },
+    {
+      "label": "No sale · seller assigned lot",
+      "tx": "0x49acb2d7c9fb7820a3c61f718e6e7603543ee07c3d0662bb5431edf69b6e5f7d",
+      "block": 151949705,
+      "actor": "0x1e28E3D7aBE8ff43D2eA39aC45dfEA37b90B71bB"
+    },
+    {
+      "label": "Seller recovered 10 tLOT",
+      "tx": "0xe04b6ddceddf1d1f0b15ec48866aa985044e278a3fcd224f3bc0387ef55657d5",
+      "block": 151949940,
+      "actor": "0x1e28E3D7aBE8ff43D2eA39aC45dfEA37b90B71bB"
+    },
+    {
+      "label": "Buyer 1 cash claim",
+      "tx": "0xda93ae83b744c01a15756a6484d15c593997858c53c8f8a2a9b2802a25a7e2d7",
+      "block": 151950173,
+      "actor": "0x62fe319E3f9310dB07414E0f1cCaA2F8dB06f1c7"
+    },
+    {
+      "label": "Buyer 2 cash claim",
+      "tx": "0x619be16a8d527c7d1c825ec5b226844ff394c5f7ea7a93205dc8c6bf1dd4bb93",
+      "block": 151950455,
+      "actor": "0x9932124b82B43D6E1aea13aBAA77B69d68AC856B"
+    },
+    {
+      "label": "Buyer 3 cash claim",
+      "tx": "0xda9d0517e667f5ca8ba1a40c0e30ecdbb9d83ac6c1cfc40e9417bdc3c3c12727",
+      "block": 151950599,
       "actor": "0x18CbE78dD359Bb1e4CcC72091DceE429a4e2c747"
     }
   ]

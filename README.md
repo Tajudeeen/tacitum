@@ -20,7 +20,7 @@ Choose **Use existing tLOT** on the [seller desk](https://tacitum.onrender.com/)
 
 [Round 06 monitor](https://tacitum.onrender.com/watch.html?round=6) · [Recorded transactions](evidence/round-6.json)
 
-Round 06 issued a new 10 tLOT supply. Run `node scripts/audit-six.mjs` after building to reproduce the deployment, approval, escrow and three bid events. The snapshot stops at block 151948222. It establishes neither the encrypted bid amounts nor the settlement result. The seller recovered the Round 04 lot in [this transaction](https://testnet.bscscan.com/tx/0x57db380856dcfb9af9f4eb64f7f5560df7df982c581d5bc33d4baacb0f70af92). The Round 05 draft did not enter escrow.
+Round 06 issued a new 10 tLOT supply. Run `node scripts/audit-six.mjs` after building to reproduce the 11 recorded transactions through block 151950599. The verified outcome was no sale. The seller recovered all 10 tLOT and all three buyer cash claim calls succeeded. The receipts cannot establish private payment amounts, remaining credits or whether the reserve alone caused the outcome. The seller recovered the Round 04 lot in [this transaction](https://testnet.bscscan.com/tx/0x57db380856dcfb9af9f4eb64f7f5560df7df982c581d5bc33d4baacb0f70af92). The Round 05 draft did not enter escrow.
 
 [Markets](https://tacitum.onrender.com/markets.html) · [Portfolio](https://tacitum.onrender.com/markets.html?view=portfolio)
 

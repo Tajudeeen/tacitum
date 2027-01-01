@@ -111,7 +111,10 @@ try {
   assert.match(await page.textContent("#status"), /^Block /);
   assert.match(await page.textContent("#title"), /06 · 10 tLOT/);
   assert.match(await page.textContent("#bids"), /3 of 3/);
-  assert.equal(await page.locator(".row").count(),6);
+  assert.equal(await page.locator(".row").count(),11);
+  assert.match(await page.textContent("#summary"), /remaining credits are private/);
+  for (const event of current.events.slice(6))
+    assert.equal(await page.locator('#timeline a[href$="' + event.tx + '"]').count(),1);
   assert.equal(await page.getAttribute("#desk","href"), "/?tx="+current.tx);
   console.log("Round 06 receipt timeline and settlement link passed");
   const resaleURL = (process.env.SITE || "http://127.0.0.1:4174") + "/watch.html?round=4";

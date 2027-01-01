@@ -68,7 +68,7 @@ function render() {
       continue;
     const seller = r.seller === account,
       bidder =
-        latest ? current.events.slice(3).some(e => e.actor === account) : original && evidence.events.slice(2).some((e) => e.actor === account);
+        latest ? current.events.slice(3,6).some(e => e.actor === account) : original && evidence.events.slice(2).some((e) => e.actor === account);
     if (portfolio && !seller && !bidder) continue;
     const item = document.createElement("article");
     const role = seller ? "Seller" : bidder ? "Bidder" : r.access;
@@ -83,7 +83,7 @@ function render() {
     round.lastChild.className = "mono";
     const state = cell(
       latest ? status : original ? "Lot collected" : "Lot returned",
-      latest ? "3 of 3 submitted" : original ? "3 submissions · closed" : "0 submissions · closed",
+      latest ? "3 bids · lot returned" : original ? "3 submissions · closed" : "0 submissions · closed",
     );
     if (latest && owner === account && portfolio)
       state.append("Lot available to collect");
@@ -164,8 +164,9 @@ async function refresh() {
     );
     status = label.split(" ·")[0].toLowerCase();
     status = status[0].toUpperCase() + status.slice(1);
+    if (s.phase === 3) status = "No sale · lot returned";
     $("phase").textContent = status;
-    $("action").textContent = message;
+    $("action").textContent = s.phase === 3 ? "All three claim transactions succeeded. Each buyer can check their remaining credit privately in the auction desk." : message;
     $("stamp").textContent =
       "Block " +
       high +
@@ -178,7 +179,7 @@ async function refresh() {
     buyers = null;
     owner = ZeroAddress;
     status = "Snapshot";
-    $("phase").textContent = "Three submissions recorded";
+    $("phase").textContent = "Lot returned to seller";
     $("action").textContent =
       "Live read unavailable. Check the auction desk before acting.";
     $("stamp").textContent = "Historical block " + current.snapshotBlock;

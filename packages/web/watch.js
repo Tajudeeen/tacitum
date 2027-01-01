@@ -47,9 +47,9 @@ if (isResale) {
 if (isCurrent) {
   document.title = "Round 06 · Tacitum";
   $("title").textContent = "Round 06 · 10 tLOT";
-  $("intro").textContent = "Three wallets submitted sealed bids for a new lot. Only the participants can check their own funded amounts.";
-  $("lot").textContent = "10 tLOT held at the third bid";
-  $("summary").textContent = "Recorded through the third bid. These receipts do not disclose the reserve or confirm a refund.";
+  $("intro").textContent = "No sale. The seller recovered all 10 tLOT and all three buyers submitted cash claims.";
+  $("lot").textContent = "10 tLOT returned to seller";
+  $("summary").textContent = "The proof was accepted and each cash claim transaction succeeded. Refund amounts and remaining credits are private.";
   $("other").href = "./watch.html?round=4";
   $("other").textContent = "Round 04 receipts";
   $("audit").href = $("audit").href.replace("audit-round", "audit-six");
@@ -133,10 +133,10 @@ async function update() {
     $("status").className = "warn";
     $("stage").textContent = "SNAPSHOT / BLOCK " + snapshotBlock;
     $("bids").replaceChildren();
-    $("clock").textContent = isResale ? "Offline" : "3 of 3";
+    $("clock").textContent = isCurrent ? "Closed" : isResale ? "Offline" : "3 of 3";
     $("action").textContent =
       "Use Refresh to retry, or open the auction and check the current state with your wallet.";
-    $("lot").textContent = isResale ? "4 tLOT at opening" : "10 tLOT held at the third bid";
+    $("lot").textContent = isCurrent ? "10 tLOT returned to seller" : isResale ? "4 tLOT at opening" : "10 tLOT held at the third bid";
   } finally {
     $("refresh").disabled = false;
   }
