@@ -3,10 +3,13 @@ import { Interface, getAddress, ZeroAddress } from "ethers";
 export const registry = "0x912CEf0C3aE9Ab6eB3Ec87cab69371cFb317Ab94";
 export const example =
   "0x1f6c82ee24225ada303f55e4d45f40a154a20d4db668a26d78fe583d442f0b97";
+const links = ["vault", "curveModule", "tradeModule", "migrateModule", "tokenModule", "customData"];
 export const abi = new Interface([
   "function openFourCore() view returns(address)",
   "event TokenCreated(uint256 requestId,uint256 indexed presetId,address indexed creator,address indexed token,string name,string symbol,uint256 maxSupply,uint256 saleAmount,uint256 raiseAmount,uint256 initialPrice,address quoteAsset,address vault,address curveModule,address tradeModule,address migrateModule,address customData,address tokenModule,string tokenMetaUri,uint256 flags,bytes encodedTags)",
   "function tokens(address) view returns(uint32 version,address creator,uint256 presetId,address token,string name,string symbol,uint256 maxSupply,uint256 saleAmount,uint256 raiseAmount,address quoteAsset,address vault,address curveModule,address tradeModule,address migrateModule,address tokenModule,address customData,uint256 createBlock,bool exists,bool paused,bool antiSniperEnabled)",
+  ...links.map(name => "function " + name + "() view returns(address)"),
+  "function descriptor() view returns(bytes8 tagId,string tag,string version)",
   "function phase() view returns(uint8)",
   "function decimals() view returns(uint8)",
 ]);
@@ -96,17 +99,21 @@ export async function inspectLaunch(hash, rpc) {
       [
         "creator",
         "token",
-        "vault",
+        ...links,
         "presetId",
-        "tokenModule",
+        "maxSupply",
         "quoteAsset",
       ].every((k) => config[k] === e[k]),
     "The launch receipt and current Core record disagree.",
   );
-  const [phase, decimals] = await Promise.all([
+  const [phase, decimals, descriptor, ...addresses] = await Promise.all([
     read(e.vault, "phase"),
     read(e.token, "decimals"),
+    rpc("eth_call", {to:e.tokenModule,data:abi.encodeFunctionData("descriptor")},block.number),
+    ...links.map(name => read(e.token,name)),
   ]);
+  requireMatch(links.every((key,i)=>addresses[i]===config[key]), "Token module links disagree with Core.");
+  const {tag,version}=abi.decodeFunctionResult("descriptor",descriptor);
   return {
     hash,
     registry,
@@ -114,6 +121,8 @@ export async function inspectLaunch(hash, rpc) {
     token: e.token,
     creator: e.creator,
     vault: e.vault,
+    tokenModule:e.tokenModule,
+    tag, version,
     preset: String(e.presetId),
     decimals: Number(decimals),
     paused: config.paused,

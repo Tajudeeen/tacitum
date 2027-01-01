@@ -5,10 +5,13 @@
   "token": "0x3163bC6cAEC5CD49FaC7D709F048b8Ba48eDFfFF",
   "creator": "0x3D52B8eEa229d90827811c109FDF58df7EBc754D",
   "vault": "0x643DA8974dA82947834919AF35D2a76893E33982",
+  "tokenModule": "0xF91F32A3b4973912C01B4088544C5Df6dd663c0a",
+  "tag": "module.token.tax",
+  "version": "1.0.0",
   "preset": "1778027615723",
   "decimals": 18,
   "paused": false,
   "phase": 1,
   "launchBlock": 142764991,
-  "checkedBlock": 142767216
+  "checkedBlock": 142826905
 }

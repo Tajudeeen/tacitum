@@ -53,6 +53,11 @@ form.onsubmit = async (event) => {
       result.decimals +
       " decimals.";
     field("Token", result.token, true);
+    field("Token module", result.tokenModule, true);
+    field("Module descriptor", result.tag + " · v" + result.version);
+    field("Transfer review", /tax/i.test(result.tag)
+      ? "Tax module detected. A transfer may deliver less than the advertised lot."
+      : "Transfer behavior unverified. A matching registry entry cannot guarantee delivery.");
     field("Vault phase", phases[result.phase] ?? "Unknown");
     field("Core paused", result.paused ? "Yes" : "No");
     field("Preset", result.preset);

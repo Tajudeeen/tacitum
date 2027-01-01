@@ -1,17 +1,29 @@
-# Track decision · 31 December 2026
+# Tacitum · Four.meme submission draft
 
-Target Four.meme — Private Moves, Public Memes. Matchlock already targets Zama. The organiser reply supplied by the builder permits distinct tracks and disallows two projects on one track. No Tacitum entry has been submitted.
+**Private Moves, Public Memes** · Tajudeen Isah · [@Deeen_Codes](https://x.com/Deeen_Codes) · [Application](https://tacitum.onrender.com/) · [Source](https://github.com/Tajudeeen/tacitum) · [MIT](LICENSE)
 
-[HackQuest partner brief](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) · [Builder guide](https://app.notion.com/p/OpenFour-Builder-Guide-41c82432581b808f939ec82bfda3b890) · [Partner form](https://forms.gle/PHLkDp7UPaMd7tog8)
+A treasury selling a block of tokens can collect offers privately, but buyers cannot verify how the seller selected a winner from direct messages. Tacitum escrows the lot, ranks up to three encrypted deposits on BSC testnet and checks an auction-specific proof before assigning the lot. The seller commits to a private reserve before bidding. A sale needs at least two positive deposits. The highest funded offer wins if it reaches the reserve. The price is the greater of the reserve and the second offer.
 
-## OpenFour launch checks and proposed escrow support
+## Verify without a wallet
 
-A project treasury that already holds a transferable token after a launch can invite competing buyers for a fixed block. Bids stay sealed while the allocation follows a published rule. The creator still controls invitations. This does not make an initial distribution fair or prevent wash trades.
+1. [Round 03](https://tacitum.onrender.com/watch.html) shows three bids, proof acceptance and delivery of 10 tLOT to Buyer 2.
+2. [Round 04](https://tacitum.onrender.com/watch.html?round=4) shows that buyer escrowing four units of the original ten. [The seller recovered them](https://testnet.bscscan.com/tx/0x57db380856dcfb9af9f4eb64f7f5560df7df982c581d5bc33d4baacb0f70af92). Successful partial resale has local test coverage only.
+3. [Round 06](https://tacitum.onrender.com/watch.html?round=6) shows a new lot, three bids, a verified no-sale outcome, seller recovery and three buyer withdrawal calls. The public evidence cannot establish private amounts or the reason for no sale.
+4. [Check an OpenFour launch](https://tacitum.onrender.com/openfour.html) using **Try a recorded launch**. The checker cross-checks the receipt, registry, Core and token links at one BSC mainnet read height, then displays the vault phase and token module descriptor. The [example](evidence/openfour-launch.json) reports a tax module. A fee could leave the recipient short.
 
-The pilot can create 10 tLOT or reuse an existing reviewed PilotLot balance. A partial sale and failed reserve have been simulated locally. Round 04 reused 4 of the original 10 tLOT on testnet. See [opening evidence](evidence/round-4.json). Resale settlement still needs live verification. It cannot sell an existing Four.meme token. The [launch checker](https://tacitum.onrender.com/openfour.html) reads the current BSC mainnet registry, Core and vault using the [integration guide](https://github.com/four-meme-community/openfour-docs/blob/main/docs/integration-guide.md). [One historical example](evidence/openfour-launch.json) matched a launch receipt and returned 18 decimals. A future testnet adapter needs a reviewed token implementation, explicit decimal handling, and successful deposit, delivery and refund tests. Refuse unsupported tokens, including fee-on-transfer, rebasing and restricted-transfer assets. Require explicit asset review. Never infer compatibility from symbol or decimals.
+## Scope and next milestone
 
-Prove both a funded sale and a failed reserve with test assets. Publish custody deltas, denied reads and recovery. Identify public fields, timing leaks, the price inference and controller collusion. See SECURITY.md and ATTRIBUTION.md. OpenFour support is read-only. The pilot has no Nym routing.
+The checker is read-only. Escrow supports reviewed testnet tLOT only. The next milestone is a reviewed OpenFour test deployment with exact delivery and refund tests across supported decimals. Exclude transfer fees, rebasing and restrictions. We need guidance from the partner on a supported test deployment and whether this read-only integration qualifies.
 
-## Submission gaps
+Wallet addresses, timestamps and results are public. Payment can reveal a competing bid. Multiple wallets can occupy all three slots or manipulate the price. Neither access mode proves buyer independence. See [architecture and test commands](README.md), [wallet instructions](USAGE.md), [security review](SECURITY.md) and [prior work](ATTRIBUTION.md). The encrypted ranking, proof binding, escrow and wallet desk are specific to Tacitum.
 
-Confirm the partner deadline and form, source licensing, eligibility of a read-only integration, and the final rules. Prepare a reproducible 2–3 minute demo. The Nym alternative would need measured network routing, clearnet exceptions, IP comparisons, bypass checks and timings for three real flows. Wallet-controlled RPC traffic is outside the current page's control.
+## Publication checklist
+
+- [ ] Confirm dates and eligibility against the [partner brief](https://www.hackquest.io/hackathons/BNB-Privacy-Hackathon) and [OpenFour builder form](https://forms.gle/PHLkDp7UPaMd7tog8).
+- [ ] Publish the approved walkthrough and copy its public URL.
+- [ ] Publish an introduction on X and copy its URL.
+- [ ] Submit the two public URLs alongside the application and repository. Keep Matchlock on its separate track.
+
+Suggested X introduction
+
+> How do you prove the best offer won without sharing the bids? I built Tacitum on BSC testnet. Follow one sale and one no-sale from escrow to collection, then try the read-only OpenFour launch check. https://tacitum.onrender.com/markets.html #BNBChain

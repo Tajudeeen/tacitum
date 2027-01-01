@@ -8,6 +8,7 @@ import {
   ZeroAddress,
   ZeroHash,
   getAddress,
+  getCreateAddress,
   parseUnits,
   formatUnits,
   AbiCoder,
@@ -238,7 +239,17 @@ for (const row of [...cfg.auctions].reverse())
   $("previous").add(
     new Option("Round " + row.round + " · " + row.lot.slice(-6), row.lot),
   );
+function updateDeployLabel() {
+  const amount = $("quantity").value.trim();
+  $("deploy").textContent = $("source").value === "mint"
+    ? "Deploy and mint 10 new tLOT"
+    : /^\d{1,8}(\.\d{1,6})?$/.test(amount)
+      ? "Deploy resale · " + amount + " tLOT"
+      : "Deploy resale";
+}
+$("quantity").oninput = updateDeployLabel;
 $("source").onchange = () => {
+  updateDeployLabel();
   $("existing").hidden = $("source").value !== "existing";
   resetReview();
 };
@@ -360,6 +371,7 @@ async function identifyAuction(h) {
   check(r.status === 1 && r.contractAddress, "This deployment did not succeed.");
   check(tx.blockHash, "Wallet still reports a pending transaction. Retry Verify and open. Do not deploy again.");
   check(tx.hash.toLowerCase() === h && r.hash.toLowerCase() === h &&
+    getCreateAddress(tx) === r.contractAddress &&
     tx.blockHash === r.blockHash && tx.from === r.from && r.to === null,
     "Transaction and receipt disagree. Retry Verify and open with a different BSC testnet RPC. Do not deploy again.");
   // Earlier invite-only auctions used seven constructor words.
@@ -769,6 +781,16 @@ if ($("hash").value) {
   );
 }
 panel("join");
+if (!$("hash").value && new URLSearchParams(location.search).get("resale") === "3") {
+  $("caseStudy").hidden = true;
+  $("quantity").value = "4";
+  $("source").value = "existing";
+  $("source").onchange();
+  $("previous").value = resale.lot;
+  $("previous").onchange();
+  panel("setup");
+  note("Round 03 resale. Connect the holder wallet and check its balance. No new tokens will be minted.");
+}
 selectFromLink();
 for (const [id, fn] of Object.entries(jobs))
   $(id).onclick = async () => {

@@ -99,6 +99,13 @@ try {
       ),
       reason,
     );
+  await assert.rejects(
+    inspectLaunch(example, (method, ...params) =>
+      method === "eth_call" && params[0].data === abi.encodeFunctionData("tradeModule")
+        ? abi.encodeFunctionResult("tradeModule", [launch.creator])
+        : replay(method, ...params)),
+    /links disagree/,
+  );
   const original = replay("eth_getTransactionReceipt", example);
   const wrongIssuer = structuredClone(original);
   for (const log of wrongIssuer.logs) log.address = launch.creator;
@@ -140,6 +147,18 @@ try {
             : window.testRead(method, params),
     };
   }, resale.seller);
+  await page.goto(site + "/?resale=3&quantity=99#setup");
+  assert(await page.isVisible("#setup"));
+  assert.equal(await page.inputValue("#source"), "existing");
+  assert.equal(await page.inputValue("#asset"), resale.lot);
+  assert.equal(await page.inputValue("#quantity"), "4");
+  assert.equal(await page.textContent("#deploy"), "Deploy resale · 4 tLOT");
+  await page.click("#connect");
+  await page.waitForFunction(() => !document.querySelector("#connect").disabled);
+  await page.click("#inspect");
+  await page.waitForFunction(() => !document.querySelector("#inspect").disabled);
+  assert.match(await page.textContent("#details"), /Your balance is/);
+  console.log(await page.textContent("#details"));
   await page.goto(site + "/?tx=" + resale.events[0].tx);
   await page.click("#connect");
   await page.waitForFunction(

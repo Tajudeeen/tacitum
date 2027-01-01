@@ -8,13 +8,13 @@ A treasury escrows one public token lot. Accept up to three sealed offers throug
 
 [Read-only launch checker](https://tacitum.onrender.com/openfour.html) · [Recorded example](evidence/openfour-launch.json) · [Three-minute walkthrough](DEMO.md)
 
-Select **Try a recorded launch** or enter a BSC mainnet launch transaction. The checker reads the current Core from the OpenFour registry, requires one matching TokenCreated event and compares its creator, token, vault, preset, token module, quote asset and creation block with the Core record. It displays pause state, vault phase and decimals. No wallet is required. All mainnet tokens are blocked from testnet auctions.
+Select **Try a recorded launch** or enter a BSC mainnet launch transaction. The checker reads the current Core from the OpenFour registry, requires one matching TokenCreated event and compares its creator, token, vault, preset, token module, quote asset and creation block with the Core record. It checks the token’s vault, curve, trade, migration, token module and custom data addresses against Core at the same block. It displays the module descriptor, pause state, vault phase and decimals. No wallet is required. All mainnet tokens are blocked from testnet auctions.
 
 Run `node scripts/check-openfour.mjs` or pass a launch hash as the first argument. Set `BSC_MAINNET_RPC` to change the CLI endpoint. Later checks can show a different phase or pause state. The example is for provenance only. It is not an endorsement. After building, run `node scripts/launch-test.mjs` with Playwright Chromium for the read-only browser smoke test.
 
 ## Reuse an existing lot
 
-Choose **Use existing tLOT** on the [seller desk](https://tacitum.onrender.com/). The auction accepts partial quantities from contracts matching the reviewed PilotLot runtime. It checks the seller balance at deployment and verifies actual escrow and delivery. The default still issues a new 10 tLOT supply. [Test a partial sale and a failed reserve](USAGE.md). Existing-token settlement has local coverage only until new wallet receipts are recorded. OpenFour assets cannot enter escrow.
+[Prepare a 4 tLOT resale](https://tacitum.onrender.com/?resale=3#setup) with the original Round 03 token or choose **Use existing tLOT** on the [seller desk](https://tacitum.onrender.com/). The auction accepts partial quantities from contracts matching the reviewed PilotLot runtime. It checks the seller balance at deployment and verifies actual escrow and delivery. The default still issues a new 10 tLOT supply. [Test a partial sale and a failed reserve](USAGE.md). The Round 04 seller recovered the lot. A successful existing-token sale has local coverage only. OpenFour assets cannot enter escrow.
 
 ## Live test evidence
 
@@ -75,3 +75,7 @@ See [assumptions and release gates](SECURITY.md), [product evidence](ANALYSIS.md
 ### Settlement and withdrawals
 
 [Round 03 settlement receipts](evidence/round-3-claims.json) record the outcome computation, successful proof verification, assignment to the second bidder and four successful cash claim calls. The tester reported that the withdrawals worked. The public events cannot establish the amounts received or the remaining private credits. Lot collection is a separate transaction. After building, run `node scripts/audit-claims.mjs` to reproduce the settlement checks. The final receipt verifies the transfer of 10 tLOT to Buyer 2.
+
+## License
+
+[MIT](LICENSE) covers original Tacitum code. See [attribution](ATTRIBUTION.md) for prior work. Dependencies and third-party assets retain their own terms.

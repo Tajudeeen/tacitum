@@ -33,3 +33,7 @@ A local failed-reserve test checked that the seller recovered the whole lot and 
 ## OpenFour boundary
 
 The launch page uses only public BSC mainnet RPC reads. It never requests a wallet, token approval or transfer. The RPC can see the public hash and network metadata. The configured endpoint and the registry's current Core are trusted. A dishonest endpoint could falsify the display. A Core change can exclude historical launches. Failed receipts, absent or multiple matching events, missing records and inconsistent fields stop the check. A match cannot rule out taxes, restrictions, governance changes or a malicious issuer. No checker result authorizes an auction. The seller desk still validates the reviewed tLOT runtime on chain 97.
+
+The checker compares the token's six linked addresses with the Core record and launch event at a single read height. A module descriptor is self-reported. A tax label warrants review even when the vault is trading. Its absence cannot rule out fees.
+
+The resale shortcut selects a fixed testnet contract and four units. It accepts no asset, amount or buyer list from the URL. The desk still requires wallet review of the token, rechecks the runtime and balance before deployment, and checks the receipt's contract address against the deploying account and nonce for ordinary creation transactions. Wallet and RPC integrity remain assumptions. The shortcut never signs or starts a timer. This review is internal. Independent review, live denial of private reads and a funded partial resale through delivery remain outstanding.
