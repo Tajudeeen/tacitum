@@ -1,3 +1,4 @@
+import current from "../../evidence/round-6.json";
 import settlement from "../../evidence/round-3-claims.json";
 import resale from "../../evidence/round-4.json";
 import original from "../../evidence/round-3.json";
@@ -13,7 +14,8 @@ const wat = (s) =>
     hour12: false,
   }) + " WAT";
 const isResale = new URLSearchParams(location.search).get("round") === "4";
-const snapshot = isResale ? resale : original;
+const isCurrent = new URLSearchParams(location.search).get("round") === "6";
+const snapshot = isCurrent ? current : isResale ? resale : original;
 const { auction, lot, events, end, timeout, snapshotBlock } = snapshot;
 $("desk").href = "/?tx=" + events[0].tx;
 $("contract").href = scan + "address/" + auction;
@@ -42,7 +44,18 @@ if (isResale) {
   $("audit").href = $("audit").href.replace("audit-round", "audit-resale");
   $("data").href = $("data").href.replace("round-3", "round-4");
 }
-const timeline = isResale
+if (isCurrent) {
+  document.title = "Round 06 · Tacitum";
+  $("title").textContent = "Round 06 · 10 tLOT";
+  $("intro").textContent = "Three wallets submitted sealed bids for a new lot. Only the participants can check their own funded amounts.";
+  $("lot").textContent = "10 tLOT held at the third bid";
+  $("summary").textContent = "Recorded through the third bid. These receipts do not disclose the reserve or confirm a refund.";
+  $("other").href = "./watch.html?round=4";
+  $("other").textContent = "Round 04 receipts";
+  $("audit").href = $("audit").href.replace("audit-round", "audit-six");
+  $("data").href = $("data").href.replace("round-3", "round-6");
+}
+const timeline = isCurrent ? events : isResale
   ? [{...settlement.events.at(-1), label: "Collected 10 tLOT in Round 03"}, ...events]
   : [...events, ...settlement.events];
 for (const event of timeline) {
@@ -99,6 +112,8 @@ async function update() {
         : s.owner !== ZeroAddress
           ? (s.owner === snapshot.seller ? "The seller" : "The winning buyer") + " can select Collect lot. Cash withdrawals are separate."
           : "The lot has been collected. Check your own private balance and remaining cash credit in the auction desk.";
+    if (isCurrent && s.phase === 3 && s.owner === snapshot.seller)
+      $("action").textContent = "No sale. The seller can collect 10 tLOT. Each bidder should compare their deposit with their credit, withdraw and confirm the remaining credit is zero.";
     $("clock").textContent = target
       ? "—"
       : s.phase === 3

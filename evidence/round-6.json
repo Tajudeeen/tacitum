@@ -1,0 +1,52 @@
+{
+  "chainId": 97,
+  "round": 6,
+  "access": "Open",
+  "tx": "0x08557f463822972681b106bfc037def9172a8f65237bf30e5782e36efb3ecc30",
+  "auction": "0xC1b68773309949E3b1B28650cA93cDc1302c6bbe",
+  "seller": "0x1e28E3D7aBE8ff43D2eA39aC45dfEA37b90B71bB",
+  "lot": "0xE8172F3f0D419e60c12AC87c044De223ea50DB29",
+  "units": 10000000,
+  "runtimeCodeHash": "0x4df09c33e7c44802ed04f3eaf2da9540114eb032a49bbf9b5c5078ffb88cabda",
+  "end": 1798839356,
+  "timeout": 1798842956,
+  "snapshotBlock": 151948222,
+  "events": [
+    {
+      "label": "Deployed and minted 10 tLOT",
+      "tx": "0x08557f463822972681b106bfc037def9172a8f65237bf30e5782e36efb3ecc30",
+      "block": 151946716,
+      "actor": "0x1e28E3D7aBE8ff43D2eA39aC45dfEA37b90B71bB"
+    },
+    {
+      "label": "10 tLOT approved",
+      "tx": "0x6fa7c01d922ab2fcdcc5801b1db1ed240177e64c8ab53dd6962df42d6a000f61",
+      "block": 151946826,
+      "actor": "0x1e28E3D7aBE8ff43D2eA39aC45dfEA37b90B71bB"
+    },
+    {
+      "label": "10 tLOT escrowed",
+      "tx": "0x838245299f567431d91131848d5f3d6f500d68ecc5c7c21d0bf97302a749c8f8",
+      "block": 151947004,
+      "actor": "0x1e28E3D7aBE8ff43D2eA39aC45dfEA37b90B71bB"
+    },
+    {
+      "label": "Bid 1 submitted",
+      "tx": "0x068e32215e076982100400a4f6b77944be119db09d3af3ea8e4e331e39bef929",
+      "block": 151947753,
+      "actor": "0x62fe319E3f9310dB07414E0f1cCaA2F8dB06f1c7"
+    },
+    {
+      "label": "Bid 2 submitted",
+      "tx": "0x3dd799c80aa7c2349cbdf0c84192b9d476e0d9408baf00143759bf0b74185c5a",
+      "block": 151947972,
+      "actor": "0x9932124b82B43D6E1aea13aBAA77B69d68AC856B"
+    },
+    {
+      "label": "Bid 3 submitted",
+      "tx": "0x38b0014bcc16bffe935e8334aa5dae371cab6bb20815fb826d9d1c3126e41183",
+      "block": 151948222,
+      "actor": "0x18CbE78dD359Bb1e4CcC72091DceE429a4e2c747"
+    }
+  ]
+}

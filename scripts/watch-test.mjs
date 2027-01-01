@@ -1,3 +1,4 @@
+import current from "../evidence/round-6.json" with { type: "json" };
 import claims from "../evidence/round-3-claims.json" with { type: "json" };
 import { chromium } from "playwright";
 import { preview } from "vite";
@@ -104,6 +105,15 @@ try {
       fullPage: true,
     });
   }
+  const currentURL = (process.env.SITE || "http://127.0.0.1:4174") + "/watch.html?round=6";
+  await page.goto(currentURL);
+  await page.waitForFunction(() => !document.querySelector("#refresh").disabled);
+  assert.match(await page.textContent("#status"), /^Block /);
+  assert.match(await page.textContent("#title"), /06 · 10 tLOT/);
+  assert.match(await page.textContent("#bids"), /3 of 3/);
+  assert.equal(await page.locator(".row").count(),6);
+  assert.equal(await page.getAttribute("#desk","href"), "/?tx="+current.tx);
+  console.log("Round 06 receipt timeline and settlement link passed");
   const resaleURL = (process.env.SITE || "http://127.0.0.1:4174") + "/watch.html?round=4";
   await page.goto(resaleURL);
   await page.waitForFunction(() => !document.querySelector("#refresh").disabled);
@@ -121,7 +131,7 @@ try {
     () => !document.querySelector("#refresh").disabled,
   );
   assert.match(await page.textContent("#stamp"), /^Block /);
-  assert.equal(await page.locator("article").count(), 4);
+  assert.equal(await page.locator("article").count(), 5);
   for (const width of [360, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     assert(
@@ -137,7 +147,7 @@ try {
   await page.click("#mine");
   await page.fill("#address", snapshot.events[3].actor);
   await page.click("#lookup button:first-of-type");
-  assert.equal(await page.locator("article").count(), 2);
+  assert.equal(await page.locator("article").count(), 3);
   assert.match(await page.textContent("#results"), /Seller.*Bidder/s);
   assert(!page.url().includes(snapshot.events[3].actor));
   await page.fill("#address", snapshot.seller);

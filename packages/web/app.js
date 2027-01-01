@@ -1,3 +1,4 @@
+import current from "../../evidence/round-6.json";
 import { keccak256 } from "ethers";
 let unrestricted = false;
 import {
@@ -330,7 +331,7 @@ async function deploy() {
 async function identifyAuction(h) {
   // These recorded deployments are independently bound to their exact runtime
   // including immutables. Do not rely on a wallet's cached pending transaction.
-  const record = h === round5.tx ? round5 : h === resale.events[0].tx ? resale : null;
+  const record = [current, round5, resale].find(row => (row.tx ?? row.events[0].tx) === h);
   if (record) {
     const code = await provider.getCode(record.auction);
     check(keccak256(code) === record.runtimeCodeHash,

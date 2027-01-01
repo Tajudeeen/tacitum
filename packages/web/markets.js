@@ -1,3 +1,4 @@
+import current from "../../evidence/round-6.json";
 import cfg from "../../deployments/97.json";
 import evidence from "../../evidence/round-3.json";
 import resale from "../../evidence/round-4.json";
@@ -5,7 +6,7 @@ import { liveState } from "./live.js";
 import { getAddress, ZeroAddress } from "ethers";
 import { nextAction } from "./stage.mjs";
 const $ = (id) => document.getElementById(id);
-const records = [{ ...resale, tx: resale.events[0].tx }, ...[...cfg.auctions].reverse()];
+const records = [current, { ...resale, tx: resale.events[0].tx }, ...[...cfg.auctions].reverse()];
 const sales = [
   "0xc980128b008f81f505fc68909716756b0290d2febd0d2040ac13e4814204c8e9",
   "0x53c41cd382bf870ac3e7fad4d9e8c10bffb46054b746e66c8a94aa214fe4955e",
@@ -61,17 +62,17 @@ function render() {
   root.replaceChildren();
   if (portfolio && !account) return;
   for (const r of records) {
-    const latest = r.auction === resale.auction;
+    const latest = r.auction === current.auction;
     const original = r.auction === evidence.auction;
     if (mode !== "all" && mode !== (r.access === "Open" ? "open" : "invite"))
       continue;
     const seller = r.seller === account,
       bidder =
-        latest ? buyers?.includes(account) : original && evidence.events.slice(2).some((e) => e.actor === account);
+        latest ? current.events.slice(3).some(e => e.actor === account) : original && evidence.events.slice(2).some((e) => e.actor === account);
     if (portfolio && !seller && !bidder) continue;
     const item = document.createElement("article");
     const role = seller ? "Seller" : bidder ? "Bidder" : r.access;
-    const round = cell("Round 0" + r.round + (latest ? " · 4 tLOT" : " · 10 tLOT"), role);
+    const round = cell("Round 0" + r.round + (r.round === 4 ? " · 4 tLOT" : " · 10 tLOT"), role);
     round.append(
       document.createElement("br"),
       link(
@@ -82,7 +83,7 @@ function render() {
     round.lastChild.className = "mono";
     const state = cell(
       latest ? status : original ? "Lot collected" : "Lot returned",
-      latest ? (buyers ? buyers.length + " of 3 submitted" : "Opening recorded") : original ? "3 submissions · closed" : "0 submissions · closed",
+      latest ? "3 of 3 submitted" : original ? "3 submissions · closed" : "0 submissions · closed",
     );
     if (latest && owner === account && portfolio)
       state.append("Lot available to collect");
@@ -101,17 +102,15 @@ function render() {
     buttons.className = "actions";
     buttons.append(
       link(
-        latest ? "/watch.html?round=4" : original ? "/watch.html" : scan + "tx/" + sales[r.round - 1],
-        latest || original ? "Receipts" : "Return tx",
+        r.round >= 3 ? "/watch.html?round=" + r.round : scan + "tx/" + sales[r.round - 1],
+        r.round >= 3 ? "Receipts" : "Return tx",
       ),
       link(desk(r), "Open"),
     );
     item.append(round, state, date, buttons);
     root.append(item);
   }
-  if (portfolio && !buyers && mode !== "invite")
-    root.append("Round 04 bidder lookup requires a live connection. Refresh to check.");
-  else if (!root.childElementCount)
+  if (!root.childElementCount)
     root.textContent = "No matching positions in these pilot rounds.";
 }
 function clear() {
@@ -147,20 +146,20 @@ $("lookup").onsubmit = (e) => {
   }
   render();
 };
-let high = resale.snapshotBlock;
+let high = current.snapshotBlock;
 async function refresh() {
   if ($("refresh").disabled) return;
   $("refresh").disabled = true;
   try {
-    const s = await liveState(resale, high);
+    const s = await liveState(current, high);
     buyers = s.buyers;
     high = s.height;
     owner = s.owner;
     const [label, , message] = nextAction(
       s.phase,
       s.now,
-      resale.end,
-      resale.timeout,
+      current.end,
+      current.timeout,
       buyers.length,
     );
     status = label.split(" ·")[0].toLowerCase();
@@ -179,10 +178,10 @@ async function refresh() {
     buyers = null;
     owner = ZeroAddress;
     status = "Snapshot";
-    $("phase").textContent = "Resale recorded";
+    $("phase").textContent = "Three submissions recorded";
     $("action").textContent =
       "Live read unavailable. Check the auction desk before acting.";
-    $("stamp").textContent = "Historical block " + resale.snapshotBlock;
+    $("stamp").textContent = "Historical block " + current.snapshotBlock;
   } finally {
     $("refresh").disabled = false;
     render();

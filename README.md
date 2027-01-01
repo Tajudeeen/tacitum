@@ -18,13 +18,17 @@ Choose **Use existing tLOT** on the [seller desk](https://tacitum.onrender.com/)
 
 ## Live test evidence
 
+[Round 06 monitor](https://tacitum.onrender.com/watch.html?round=6) · [Recorded transactions](evidence/round-6.json)
+
+Round 06 issued a new 10 tLOT supply. Run `node scripts/audit-six.mjs` after building to reproduce the deployment, approval, escrow and three bid events. The snapshot stops at block 151948222. It establishes neither the encrypted bid amounts nor the settlement result. The seller recovered the Round 04 lot in [this transaction](https://testnet.bscscan.com/tx/0x57db380856dcfb9af9f4eb64f7f5560df7df982c581d5bc33d4baacb0f70af92). The Round 05 draft did not enter escrow.
+
 [Markets](https://tacitum.onrender.com/markets.html) · [Portfolio](https://tacitum.onrender.com/markets.html?view=portfolio)
 
 [Watch Round 04](https://tacitum.onrender.com/watch.html?round=4) · [Resale receipts](evidence/round-4.json)
 
 The Round 03 recipient collected 10 tLOT. At block 151891189, the same wallet held 6 tLOT and the Round 04 auction held 4 of that same token. The remaining allowance was zero. Run `node scripts/audit-resale.mjs` with an archival BSC testnet RPC to check the original delivery, constructor, approval, transfer and historical balances. The snapshot covers opening only. A live submission count cannot prove a positive deposit.
 
-The directory covers three original rounds in deployments/97.json and the resale in evidence/round-4.json. It does not discover new contracts automatically. Rounds 01 and 02 link to historical lot returns. Round 03 links to completed claims. Round 04 reads current status and public bidder addresses at one block from BSC testnet. Portfolio matches sellers and accepted submissions locally by public address. It never requests signatures or publishes the search address. For private receipts, open the matching auction with the wallet that participated.
+The directory covers three original rounds in deployments/97.json and the recorded sales in evidence/round-4.json and evidence/round-6.json. It does not discover new contracts automatically. Rounds 01 and 02 link to historical lot returns. Round 03 links to completed claims. Round 06 reads current status and public bidder addresses at one block from BSC testnet. Portfolio matches sellers and accepted submissions locally by public address. It never requests signatures or publishes the search address. For private receipts, open the matching auction with the wallet that participated.
 
 [Watch Round 03 without a wallet](https://tacitum.onrender.com/watch.html) · [Recorded receipts](evidence/round-3.json) · [Auction desk](https://tacitum.onrender.com/?tx=0x4f304d3ebf073d54682b03d82700c2c432a9282216ee88dcf8e30b7abaddbdd9)
 
