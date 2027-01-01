@@ -51,3 +51,7 @@ The second bidder wins and pays 200. All 600 deposited units are accounted for. 
 See [assumptions and release gates](SECURITY.md), [product evidence](ANALYSIS.md) and [attribution](ATTRIBUTION.md).
 
 [Local test log](evidence/local-test.txt) · 23 passing on 31 December 2026.
+
+### Settlement and withdrawals
+
+[Round 03 settlement receipts](evidence/round-3-claims.json) record the outcome computation, successful proof verification, assignment to the second bidder and four successful cash claim calls. The tester reported that the withdrawals worked. The public events cannot establish the amounts received or the remaining private credits. Lot collection is a separate transaction. After building, run `node scripts/audit-claims.mjs` to reproduce the settlement checks. Append a lot collection transaction hash to verify the transfer to the winning wallet.

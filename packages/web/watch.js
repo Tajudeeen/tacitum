@@ -1,3 +1,4 @@
+import settlement from "../../evidence/round-3-claims.json";
 import snapshot from "../../evidence/round-3.json";
 import { Interface, formatUnits, ZeroAddress } from "ethers";
 import { nextAction } from "./stage.mjs";
@@ -23,7 +24,7 @@ function link(path, title, cls = "") {
   a.rel = "noopener noreferrer";
   return a;
 }
-for (const event of events) {
+for (const event of [...events, ...settlement.events]) {
   const row = document.createElement("div");
   row.className = "row";
   const name = document.createElement("strong");
@@ -129,7 +130,12 @@ async function update() {
     $("status").textContent = "Block " + highest + " · Checked " + wat(asOf);
     $("status").className = "";
     $("stage").textContent = label;
-    $("action").textContent = message;
+    $("action").textContent =
+      s.phase !== 3
+        ? message
+        : s.owner !== ZeroAddress
+          ? "Buyer 2 still needs to select Collect lot. Cash withdrawals and lot collection are separate transactions."
+          : "The lot has been collected. Check your own private balance and remaining cash credit in the auction desk.";
     $("clock").textContent = target
       ? "—"
       : s.phase === 3
@@ -145,7 +151,7 @@ async function update() {
   } catch {
     target = null;
     $("status").textContent =
-      "Live read unavailable · Showing the recorded third bid only";
+      "Live read unavailable · Historical receipts only";
     $("status").className = "warn";
     $("stage").textContent = "SNAPSHOT / BLOCK " + snapshotBlock;
     $("clock").textContent = "3 of 3";

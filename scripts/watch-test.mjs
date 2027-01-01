@@ -1,3 +1,4 @@
+import claims from "../evidence/round-3-claims.json" with { type: "json" };
 import { chromium } from "playwright";
 import { preview } from "vite";
 import assert from "node:assert/strict";
@@ -78,7 +79,10 @@ try {
   const status = await page.textContent("#status");
   console.log(status);
   assert.match(status, /^Block /);
-  assert.equal(await page.locator(".row").count(), 5);
+  assert.equal(
+    await page.locator(".row").count(),
+    snapshot.events.length + claims.events.length,
+  );
   assert.equal(
     await page.locator("#desk").getAttribute("href"),
     "/?tx=" + snapshot.events[0].tx,
@@ -145,7 +149,7 @@ try {
   assert.match(await page.textContent("#status"), /unavailable/);
   assert.deepEqual(errors, []);
   console.log(
-    "Five receipts, auction link, 360px and desktop layouts, offline fallback passed",
+    "Bidding and settlement receipts, auction link, 360px and desktop layouts, offline fallback passed",
   );
 } finally {
   await browser.close();

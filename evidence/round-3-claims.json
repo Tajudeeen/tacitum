@@ -1,0 +1,42 @@
+{
+  "auction": "0xA63ebB8ea50627af06465EAe2BFdEf01d5059cd8",
+  "winner": "0x1e28E3D7aBE8ff43D2eA39aC45dfEA37b90B71bB",
+  "events": [
+    {
+      "label": "Outcome computed",
+      "tx": "0x17ca0835d8d4b4d661c75d304e6e98393bcafa6ed70395ee220d25347d5dc297",
+      "block": 151885249,
+      "actor": "0x9932124b82B43D6E1aea13aBAA77B69d68AC856B"
+    },
+    {
+      "label": "Proof accepted",
+      "tx": "0x6f2a088d22669f925a637715d1f70641d625e7443aa81615864fedbd0846626e",
+      "block": 151885605,
+      "actor": "0x9932124b82B43D6E1aea13aBAA77B69d68AC856B"
+    },
+    {
+      "label": "Seller cash claim",
+      "tx": "0x804ee956526f110433e756d388c19139343a503a399dca7bf91f342b7a3ae915",
+      "block": 151886275,
+      "actor": "0x9932124b82B43D6E1aea13aBAA77B69d68AC856B"
+    },
+    {
+      "label": "Buyer 1 cash claim",
+      "tx": "0xa2eab161e651e2c21bf54522666069e6c54d61560970248e1f7e64723bbb0818",
+      "block": 151886612,
+      "actor": "0x62fe319E3f9310dB07414E0f1cCaA2F8dB06f1c7"
+    },
+    {
+      "label": "Buyer 2 cash claim",
+      "tx": "0x21c1a10f68508267399166a750aa9408e51b44287d5bea8394092daef5520a87",
+      "block": 151886749,
+      "actor": "0x1e28E3D7aBE8ff43D2eA39aC45dfEA37b90B71bB"
+    },
+    {
+      "label": "Buyer 3 cash claim",
+      "tx": "0x8046a5e1677ae45eeb10278d548249f84857faa42b20005a58fc8dc2134b3c70",
+      "block": 151886916,
+      "actor": "0x18CbE78dD359Bb1e4CcC72091DceE429a4e2c747"
+    }
+  ]
+}
