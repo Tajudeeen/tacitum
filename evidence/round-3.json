@@ -1,0 +1,43 @@
+{
+  "chainId": 97,
+  "auction": "0xA63ebB8ea50627af06465EAe2BFdEf01d5059cd8",
+  "lot": "0x93a92D479bc15cE5e46180F49161bb1A99Bb0C08",
+  "seller": "0x9932124b82B43D6E1aea13aBAA77B69d68AC856B",
+  "creationCodeHash": "0x0473c44cb0d8630732a3393edcdd90151b59e3f194580981b7056593dcdc5441",
+  "end": 1798810386,
+  "timeout": 1798813986,
+  "snapshotBlock": 151879216,
+  "escrowUnits": 10000000,
+  "events": [
+    {
+      "label": "Auction deployed",
+      "tx": "0x4f304d3ebf073d54682b03d82700c2c432a9282216ee88dcf8e30b7abaddbdd9",
+      "block": 151877209,
+      "actor": "0x9932124b82B43D6E1aea13aBAA77B69d68AC856B"
+    },
+    {
+      "label": "Lot escrowed",
+      "tx": "0xdc695e5f1392874d8a5db272eaf262321b39bca3c840e9df3a75de9771d926f5",
+      "block": 151877428,
+      "actor": "0x9932124b82B43D6E1aea13aBAA77B69d68AC856B"
+    },
+    {
+      "label": "First bid",
+      "tx": "0xac251314be5c6f26d10047b4dc3bd098e63fa8cca226c0e804987da89e5d7a14",
+      "block": 151878240,
+      "actor": "0x62fe319E3f9310dB07414E0f1cCaA2F8dB06f1c7"
+    },
+    {
+      "label": "Second bid",
+      "tx": "0x0442c18c1e3867192b3928a9b94c536bfd0363b5434e6725069805befbbf1d5d",
+      "block": 151878776,
+      "actor": "0x1e28E3D7aBE8ff43D2eA39aC45dfEA37b90B71bB"
+    },
+    {
+      "label": "Third bid",
+      "tx": "0xa06f2be9fabfb8781a352e6f49f15e6f332130827ed2fd577503d3285fffa115",
+      "block": 151879216,
+      "actor": "0x18CbE78dD359Bb1e4CcC72091DceE429a4e2c747"
+    }
+  ]
+}

@@ -2,7 +2,10 @@ import { defineConfig } from "vite";
 import { globSync, readFileSync } from "node:fs";
 export default defineConfig({
   worker: { format: "es" },
-  build: { target: "es2022" },
+  build: {
+    target: "es2022",
+    rolldownOptions: { input: ["index.html", "watch.html"] },
+  },
   plugins: [
     {
       name: "fhe-assets",

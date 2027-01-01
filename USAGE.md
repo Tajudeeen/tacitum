@@ -14,3 +14,12 @@ A seller can cancel before any submission. Wallet rejection leaves the action av
 ## Evidence boundary
 
 The public RPC probe does not broadcast transactions. It runs contract creation, token setup, encrypted computation and a separate synthetic input check via eth_call. It cannot prove live balance persistence, public outcome retrieval, final proof acceptance or withdrawals. Record those transaction hashes only after a real test. Local browser checks use a simulated provider. Run with CHROMIUM_PATH pointing at Chromium or install Playwright Chromium.
+
+## Round 03 settlement checklist
+
+The [read-only view](https://tacitum.onrender.com/watch.html) shows the chain phase. Switch to the auction desk to sign. The timestamps below are for 1 January 2027 in Lagos.
+
+- Before 14:33:06 WAT, each buyer can read their own deposit. Keep amounts and read permits private. If an actual deposit was zero, that buyer cannot submit twice.
+- From 14:33:06 until 15:33:06 WAT, a connected wallet can refresh and compute the outcome. After confirmation, refresh again. If the phase is awaiting proof, verify and settle. Keep both transaction hashes. No action runs automatically.
+- If settlement is still pending at 15:33:06 WAT, anyone can trigger timeout refunds. The seller recovers the lot. Buyers still claim their credits individually.
+- Once closed, the assigned wallet collects the lot. Each participant should record their own balance before and after claiming cash and check the remaining credit. Share only transaction hashes for public review. Claims have no one-hour deadline once the auction is closed.

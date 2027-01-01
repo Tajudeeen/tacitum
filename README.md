@@ -4,6 +4,14 @@ A treasury escrows one public token lot. Accept up to three sealed offers throug
 
 **BSC testnet pilot.** [Wallet walkthrough](USAGE.md) · [Read-only probe](evidence/bsc-probe.txt) · [Network settings](deployments/97.json). The new open mode is a testnet pilot. The local suite uses simulated FHE. The desk uses an injected wallet and Zama SDK for chain 97.
 
+## Live test evidence
+
+[Watch Round 03 without a wallet](https://tacitum.onrender.com/watch.html) · [Recorded receipts](evidence/round-3.json) · [Auction desk](https://tacitum.onrender.com/?tx=0x4f304d3ebf073d54682b03d82700c2c432a9282216ee88dcf8e30b7abaddbdd9)
+
+On 1 January 2027 the open auction held 10 tLOT and three encrypted deposit records from distinct addresses at BSC testnet block 151879216. Those records do not prove positive funding, distinct people, a winner or withdrawals. The monitor reads the latest phase and lot balance separately. Its live reads use PublicNode and dRPC, which can see request metadata. The recorded timeline remains available when a current read fails.
+
+After building, run `node scripts/audit-round.mjs` to independently reproduce the JSON. This requires a chain 97 RPC with historical state at the third bid. Set BSC_RPC to an archival endpoint if the node has pruned that block. To run the monitor checks, use `node scripts/watch-test.mjs` with Playwright Chromium installed or CHROMIUM_PATH set. The checks use live public reads through a Node relay and simulate a network failure.
+
 ## Reproduce
 
 Use Node 24 and pnpm 11.25.0 from the repository root.
