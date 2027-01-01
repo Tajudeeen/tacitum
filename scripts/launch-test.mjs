@@ -1,6 +1,7 @@
 import { chromium } from "playwright";
 import { preview } from "vite";
 import assert from "node:assert/strict";
+import round5 from "../evidence/round-5.json" with { type: "json" };
 import resale from "../evidence/round-4.json" with { type: "json" };
 import launch from "../evidence/openfour-launch.json" with { type: "json" };
 import { abi, example, inspectLaunch } from "../packages/web/openfour.mjs";
@@ -174,6 +175,14 @@ try {
   await page.getByText(/Round 04 contract code could not be verified/).waitFor();
   assert(await page.isHidden("#desk"));
   console.log("Missing deployment history handled and mismatched runtime rejected");
+  await page.goto(site + "/?tx=" + round5.tx);
+  await page.click("#connect");
+  await page.waitForFunction(() => !document.querySelector("#connect").disabled);
+  assert(await page.isVisible("#desk"), await page.textContent("#notice"));
+  assert.equal(await page.textContent("#role"), "Seller");
+  assert.match(await page.textContent("#notice"), /Round 05 verified/);
+  assert((await page.textContent("#status")).includes(round5.auction));
+  console.log("Round 05", await page.textContent("#timer"), await page.innerText("#actions"));
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

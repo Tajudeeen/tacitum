@@ -1,0 +1,14 @@
+{
+  "chainId": 97,
+  "round": 5,
+  "auction": "0xEc3c6bc22c6A75c06B35ac2710F5627dCF7514ba",
+  "lot": "0x93a92D479bc15cE5e46180F49161bb1A99Bb0C08",
+  "seller": "0x1e28E3D7aBE8ff43D2eA39aC45dfEA37b90B71bB",
+  "runtimeCodeHash": "0xed50820bac75440b23f41c37325e4097fccb3392ead8061846db2824535be3f6",
+  "end": 1798839073,
+  "timeout": 1798842673,
+  "units": 4000000,
+  "tx": "0x50b271be35b774551cdd9ce9297ee1f1fa29d25a6112474c00b215a58415f472",
+  "block": 151946088,
+  "blockHash": "0x77239fe6adf6bd5916cca03a3829ec0bd5c83b889c5538a8fcd68e2c40acd2be"
+}

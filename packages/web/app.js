@@ -12,6 +12,7 @@ import {
   AbiCoder,
 } from "ethers";
 
+import round5 from "../../evidence/round-5.json";
 import resale from "../../evidence/round-4.json";
 import cfg from "../../deployments/97.json";
 import artifact from "../contracts/artifacts/src/Tacitum.sol/Tacitum.json";
@@ -315,36 +316,51 @@ async function deploy() {
   const tx = auction.deploymentTransaction();
   receipt(tx.hash);
   $("hash").value = tx.hash;
+  q = null;
+  $("desk").hidden = true;
+  $("terms").hidden = true;
+  $("refresh").hidden = true;
+  $("status").textContent = "";
+  history.replaceState(null, "", "?tx=" + tx.hash);
+  panel("join");
   note("Deployment pending. Save the transaction hash.");
   await tx.wait();
   await load();
 }
 async function identifyAuction(h) {
-  // Some wallet RPCs omit historical transactions. Only this exact recorded
-  // deployment can use the pinned runtime, which includes its immutable values.
-  if (h === resale.events[0].tx) {
-    const code = await provider.getCode(resale.auction);
-    check(keccak256(code) === resale.runtimeCodeHash,
-      "Round 04 contract code could not be verified. Check the BSC testnet RPC. Signing blocked.");
+  // These recorded deployments are independently bound to their exact runtime
+  // including immutables. Do not rely on a wallet's cached pending transaction.
+  const record = h === round5.tx ? round5 : h === resale.events[0].tx ? resale : null;
+  if (record) {
+    const code = await provider.getCode(record.auction);
+    check(keccak256(code) === record.runtimeCodeHash,
+      "Round 0" + record.round + " contract code could not be verified. Check the BSC testnet RPC. Signing blocked.");
     return {
-      address: resale.auction,
-      seller: resale.seller,
+      address: record.auction,
+      seller: record.seller,
       buyers: Array(3).fill(ZeroAddress),
       legacy: false,
-      fixedSize: BigInt(resale.escrowUnits),
+      fixedSize: BigInt(record.units ?? record.escrowUnits),
+      record,
     };
   }
-  const [tx, r] = await Promise.all([
+  let [tx, r] = await Promise.all([
     provider.getTransaction(h),
     provider.getTransactionReceipt(h),
   ]);
+  if (r?.status === 1 && !tx?.blockHash) {
+    // A just-mined transaction can be cached as pending next to its final receipt.
+    await new Promise(resolve => setTimeout(resolve, 650));
+    tx = await provider.getTransaction(h);
+  }
   check(tx, "Wallet RPC could not find this transaction. Check the hash and BSC testnet connection.");
   check(tx.to === null, "Use the deployment hash, not a bid, approval or claim receipt.");
   check(r, "Receipt unavailable. Wait for confirmation or retry with a different BSC testnet RPC.");
   check(r.status === 1 && r.contractAddress, "This deployment did not succeed.");
+  check(tx.blockHash, "Wallet still reports a pending transaction. Retry Verify and open. Do not deploy again.");
   check(tx.hash.toLowerCase() === h && r.hash.toLowerCase() === h &&
     tx.blockHash === r.blockHash && tx.from === r.from && r.to === null,
-    "Inconsistent deployment receipt. Signing blocked.");
+    "Transaction and receipt disagree. Retry Verify and open with a different BSC testnet RPC. Do not deploy again.");
   // Earlier invite-only auctions used seven constructor words.
   const legacy =
     tx.data.length === 28294 + 7 * 64 &&
@@ -388,7 +404,7 @@ async function load() {
   }
   check(/^0x[0-9a-f]{64}$/i.test(h), "Enter a deployment transaction hash.");
   h = h.toLowerCase();
-  const { address, seller, buyers, legacy, fixedSize } = await identifyAuction(h);
+  const { address, seller, buyers, legacy, fixedSize, record } = await identifyAuction(h);
   roster = buyers;
   const instance = new Contract(address, artifact.abi, signer);
   lotUnits = await instance.size();
@@ -407,17 +423,17 @@ async function load() {
   await checkAsset(tokenAddress);
   lot = new Contract(tokenAddress, token, signer);
   end = await instance.end();
-  if (h === resale.events[0].tx) {
-    check(unrestricted && tokenAddress === resale.lot &&
-      end === BigInt(resale.end) && (await instance.timeout()) === BigInt(resale.timeout),
-      "Round 04 terms do not match the recorded sale. Signing blocked.");
+  if (record) {
+    check(unrestricted && tokenAddress === record.lot &&
+      end === BigInt(record.end) && (await instance.timeout()) === BigInt(record.timeout),
+      "Auction terms do not match the recorded sale. Signing blocked.");
   }
   await verify();
   hash = h;
   q = instance;
   history.replaceState(null, "", "?tx=" + h);
   await refresh();
-  note("Auction verified. Check the status and wallet role below.");
+  note((record ? "Round 0" + record.round : "Auction") + " verified. Check your role below.");
 }
 let clock;
 function showClock(phase, now, deadline, timeout) {
