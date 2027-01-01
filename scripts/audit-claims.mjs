@@ -34,7 +34,7 @@ const hashes = [
   "0x21c1a10f68508267399166a750aa9408e51b44287d5bea8394092daef5520a87",
   "0x8046a5e1677ae45eeb10278d548249f84857faa42b20005a58fc8dc2134b3c70",
 ];
-if (process.argv[2]) hashes.push(process.argv[2]);
+hashes.push("0x36951a0c96f63d80a5b7eb0d3d88c79f8045cd63421dc7d6556ff3b8a9a1d154");
 const actors = [seller, ...events.slice(2).map((e) => e.actor)];
 const records = await Promise.all(
   hashes.map(async (tx, k) => {

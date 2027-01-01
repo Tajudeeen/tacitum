@@ -37,6 +37,12 @@
       "tx": "0x8046a5e1677ae45eeb10278d548249f84857faa42b20005a58fc8dc2134b3c70",
       "block": 151886916,
       "actor": "0x18CbE78dD359Bb1e4CcC72091DceE429a4e2c747"
+    },
+    {
+      "label": "Buyer 2 collected lot",
+      "tx": "0x36951a0c96f63d80a5b7eb0d3d88c79f8045cd63421dc7d6556ff3b8a9a1d154",
+      "block": 151887314,
+      "actor": "0x1e28E3D7aBE8ff43D2eA39aC45dfEA37b90B71bB"
     }
   ]
 }
