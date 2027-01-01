@@ -1,0 +1,34 @@
+{
+  "chainId": 97,
+  "round": 4,
+  "access": "Open",
+  "auction": "0x20da35EEBFb7fF32808DD567DcFf3c7465632956",
+  "lot": "0x93a92D479bc15cE5e46180F49161bb1A99Bb0C08",
+  "seller": "0x1e28E3D7aBE8ff43D2eA39aC45dfEA37b90B71bB",
+  "creationCodeHash": "0x5740546e09a51ed6fc183042a6c94d9fa0a7ebc29df6dabde5bf685fbf527571",
+  "end": 1798816364,
+  "timeout": 1798819964,
+  "snapshotBlock": 151891189,
+  "escrowUnits": 4000000,
+  "retainedUnits": 6000000,
+  "events": [
+    {
+      "label": "Resale deployed",
+      "tx": "0x540249bb7a06d445de8c3d4b5e6149610062ba224e89650dbecf7e531a368912",
+      "block": 151890435,
+      "actor": "0x1e28E3D7aBE8ff43D2eA39aC45dfEA37b90B71bB"
+    },
+    {
+      "label": "4 tLOT approved",
+      "tx": "0x488d4b8190a71f3f0647a4ac67addfdd920383e9a4e97356f99b967032aaa74c",
+      "block": 151890912,
+      "actor": "0x1e28E3D7aBE8ff43D2eA39aC45dfEA37b90B71bB"
+    },
+    {
+      "label": "4 tLOT escrowed",
+      "tx": "0x1a7b929c40766408817ddbcc92cda49307e498154b13e6adbef26b1f75f38866",
+      "block": 151891189,
+      "actor": "0x1e28E3D7aBE8ff43D2eA39aC45dfEA37b90B71bB"
+    }
+  ]
+}

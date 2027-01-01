@@ -176,9 +176,9 @@
   <body>
     <header><a href="/">◩ TACITUM</a><small>BSC TESTNET / 97</small></header>
     <main>
-      <h1>Round 03 · 10 tLOT</h1>
-      <p>
-        Three sealed bids received. Anyone can inspect the public receipts
+      <h1 id="title">Checking auction…</h1>
+      <p id="intro">
+        Anyone can inspect the public receipts
         without a wallet.
       </p>
       <div class="line">
@@ -189,7 +189,8 @@
         <section>
           <small id="stage">CHECKING STATUS</small>
           <div id="clock">—</div>
-          <div id="lot">10 tLOT in escrow at the third bid</div>
+          <div id="lot"></div>
+          <p id="bids" class="mono"></p>
           <p class="mono" id="dates"></p>
         </section>
         <section>
@@ -206,9 +207,8 @@
           <h2>Public receipts</h2>
           <small>01 JAN 2027 · OPEN BIDDING</small>
         </div>
-        <p>
-          Buyer 2 won. All four cash claim transactions succeeded. Private
-          balances must be checked in each wallet.
+        <p id="summary">
+          Check private balances in each wallet.
         </p>
         <div id="timeline"></div>
       </section>
@@ -229,15 +229,15 @@
     </main>
     <footer>
       <a href="./markets.html">All pilot rounds</a>
-      <a
+      <a id="other"
         href="https://github.com/Tajudeeen/tacitum/blob/main/evidence/round-3-claims.json"
         >Settlement receipts</a
       >
       <a id="contract">Auction contract</a
-      ><a
+      ><a id="audit"
         href="https://github.com/Tajudeeen/tacitum/blob/main/scripts/audit-round.mjs"
         >Reproduce checks</a
-      ><a
+      ><a id="data"
         href="https://github.com/Tajudeeen/tacitum/blob/main/evidence/round-3.json"
         >Receipt data</a
       >

@@ -12,7 +12,11 @@ Choose **Use existing tLOT** on the [seller desk](https://tacitum.onrender.com/)
 
 [Markets](https://tacitum.onrender.com/markets.html) · [Portfolio](https://tacitum.onrender.com/markets.html?view=portfolio)
 
-The directory covers the three recorded pilot rounds in deployments/97.json. It does not discover new contracts automatically. Rounds 01 and 02 link to historical lot returns. Round 03 reads current status from BSC testnet. Portfolio matches sellers and accepted submissions locally by public address. It never requests signatures or publishes the search address. For private receipts, open the matching auction with the wallet that participated.
+[Watch Round 04](https://tacitum.onrender.com/watch.html?round=4) · [Resale receipts](evidence/round-4.json)
+
+The Round 03 recipient collected 10 tLOT. At block 151891189, the same wallet held 6 tLOT and the Round 04 auction held 4 of that same token. The remaining allowance was zero. Run `node scripts/audit-resale.mjs` with an archival BSC testnet RPC to check the original delivery, constructor, approval, transfer and historical balances. The snapshot covers opening only. A live submission count cannot prove a positive deposit.
+
+The directory covers three original rounds in deployments/97.json and the resale in evidence/round-4.json. It does not discover new contracts automatically. Rounds 01 and 02 link to historical lot returns. Round 03 links to completed claims. Round 04 reads current status and public bidder addresses at one block from BSC testnet. Portfolio matches sellers and accepted submissions locally by public address. It never requests signatures or publishes the search address. For private receipts, open the matching auction with the wallet that participated.
 
 [Watch Round 03 without a wallet](https://tacitum.onrender.com/watch.html) · [Recorded receipts](evidence/round-3.json) · [Auction desk](https://tacitum.onrender.com/?tx=0x4f304d3ebf073d54682b03d82700c2c432a9282216ee88dcf8e30b7abaddbdd9)
 

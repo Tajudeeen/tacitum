@@ -1,4 +1,4 @@
-export function nextAction(phase, now, end, timeout) {
+export function nextAction(phase, now, end, timeout, count = 3) {
   if (phase === 3)
     return [
       "CLOSED",
@@ -18,11 +18,24 @@ export function nextAction(phase, now, end, timeout) {
       timeout,
       "Select Verify proof and settle before the refund deadline. If the proof is still being prepared, refresh and retry. Anyone can relay the result.",
     ];
+  if (phase === 1 && now >= end && count < 2)
+    return [
+      "READY TO CLOSE · TIME LEFT",
+      timeout,
+      "Fewer than two submissions were received. Select Compute outcome to close the sale and release the lot back to the seller.",
+    ];
   if (now >= end)
     return [
       "READY TO COMPUTE · TIME LEFT",
       timeout,
       "Open the auction and click Refresh, then Compute outcome. Once confirmed, select Verify proof and settle before the refund deadline.",
+    ];
+  if (count < 3)
+    return [
+      "BIDDING OPEN · CLOSES IN",
+      end,
+      (3 - count) + (count === 2 ? " slot remains." : " slots remain.") +
+        " Each non-seller wallet can submit once. Check your private balance before bidding.",
     ];
   return [
     "ALL SLOTS FILLED · CLOSES IN",

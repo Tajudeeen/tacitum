@@ -4,7 +4,12 @@ import { preview } from "vite";
 import assert from "node:assert/strict";
 import { nextAction } from "../packages/web/stage.mjs";
 import snapshot from "../evidence/round-3.json" with { type: "json" };
+import resale from "../evidence/round-4.json" with { type: "json" };
 const { end, timeout } = snapshot;
+for (const count of [0,1,2]) {
+  assert.match(nextAction(1,end-1,end,timeout,count)[0], /BIDDING OPEN/);
+  assert.match(nextAction(1,end,end,timeout,count)[0], count < 2 ? /READY TO CLOSE/ : /READY TO COMPUTE/);
+}
 for (const [p, time, label] of [
   [1, end - 1, "ALL SLOTS"],
   [1, end, "READY"],
@@ -99,6 +104,16 @@ try {
       fullPage: true,
     });
   }
+  const resaleURL = (process.env.SITE || "http://127.0.0.1:4174") + "/watch.html?round=4";
+  await page.goto(resaleURL);
+  await page.waitForFunction(() => !document.querySelector("#refresh").disabled);
+  assert.match(await page.textContent("#status"), /^Block /);
+  assert.match(await page.textContent("#title"), /04 · 4 tLOT/);
+  assert.match(await page.textContent("#bids"), /^[0-3] of 3/);
+  assert.equal(await page.locator(".row").count(),4);
+  assert.equal(await page.getAttribute("#desk","href"), "/?tx="+resale.events[0].tx);
+  await page.setViewportSize({width:360,height:820});
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   await page.goto(
     (process.env.SITE || "http://127.0.0.1:4174") + "/markets.html",
   );
@@ -106,7 +121,7 @@ try {
     () => !document.querySelector("#refresh").disabled,
   );
   assert.match(await page.textContent("#stamp"), /^Block /);
-  assert.equal(await page.locator("article").count(), 3);
+  assert.equal(await page.locator("article").count(), 4);
   for (const width of [360, 1280]) {
     await page.setViewportSize({ width, height: 900 });
     assert(
@@ -122,12 +137,12 @@ try {
   await page.click("#mine");
   await page.fill("#address", snapshot.events[3].actor);
   await page.click("#lookup button:first-of-type");
-  assert.equal(await page.locator("article").count(), 1);
-  assert.match(await page.textContent("article"), /Bidder/);
+  assert.equal(await page.locator("article").count(), 2);
+  assert.match(await page.textContent("#results"), /Seller.*Bidder/s);
   assert(!page.url().includes(snapshot.events[3].actor));
   await page.fill("#address", snapshot.seller);
   await page.click("#lookup button:first-of-type");
-  assert.equal(await page.locator("article").count(), 3);
+  assert((await page.locator("article").count()) >= 3);
   await page.selectOption("#filter", "invite");
   assert.equal(await page.locator("article").count(), 2);
   await page.click("#clear");
@@ -147,6 +162,10 @@ try {
     () => !document.querySelector("#refresh").disabled,
   );
   assert.match(await page.textContent("#status"), /unavailable/);
+  await page.goto(resaleURL);
+  await page.waitForFunction(() => !document.querySelector("#refresh").disabled);
+  assert.match(await page.textContent("#lot"), /4 tLOT at opening/);
+  assert.equal(await page.textContent("#bids"), "");
   assert.deepEqual(errors, []);
   console.log(
     "Bidding and settlement receipts, auction link, 360px and desktop layouts, offline fallback passed",
