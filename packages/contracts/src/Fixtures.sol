@@ -18,3 +18,12 @@ contract TestCash is ERC7984, ZamaEthereumConfig {
     constructor() ERC7984("Local cash","CASH","") { require(block.chainid == 31337); }
     function mint(address to, uint64 amount) external { _mint(to,FHE.asEuint64(amount)); }
 }
+
+import {ReviewedLot} from "./Tacitum.sol";
+import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
+
+contract LotReviewFixture {
+    function check(IERC20Metadata asset, uint256 units) external view {
+        ReviewedLot.validate(asset, units, msg.sender);
+    }
+}

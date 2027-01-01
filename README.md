@@ -4,6 +4,10 @@ A treasury escrows one public token lot. Accept up to three sealed offers throug
 
 **BSC testnet pilot.** [Wallet walkthrough](USAGE.md) · [Read-only probe](evidence/bsc-probe.txt) · [Network settings](deployments/97.json). The new open mode is a testnet pilot. The local suite uses simulated FHE. The desk uses an injected wallet and Zama SDK for chain 97.
 
+## Reuse an existing lot
+
+Choose **Use existing tLOT** on the [seller desk](https://tacitum.onrender.com/). The auction accepts partial quantities from contracts matching the reviewed PilotLot runtime. It checks the seller balance at deployment and verifies actual escrow and delivery. The default still issues a new 10 tLOT supply. [Test a partial sale and a failed reserve](USAGE.md). Existing-token settlement has local coverage only until new wallet receipts are recorded. OpenFour assets remain unsupported.
+
 ## Live test evidence
 
 [Markets](https://tacitum.onrender.com/markets.html) · [Portfolio](https://tacitum.onrender.com/markets.html?view=portfolio)

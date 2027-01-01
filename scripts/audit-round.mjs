@@ -57,10 +57,9 @@ const [tx, lot, seller, end, timeout, count, size, open] = await Promise.all([
     "publicBidding",
   ].map((f) => read(f)),
 ]);
-assert(
-  tx.input.startsWith(artifact.bytecode) &&
-    tx.input.length === artifact.bytecode.length + 512,
-);
+// Round 03 predates the existing-lot constructor.
+const creationCodeHash = keccak256(tx.input.slice(0, -512));
+assert.equal(creationCodeHash, "0x0473c44cb0d8630732a3393edcdd90151b59e3f194580981b7056593dcdc5441");
 assert.equal(getAddress(receipts[0].contractAddress), auction);
 assert.equal(count, 3n);
 assert(open);
@@ -121,7 +120,7 @@ console.log(
       auction,
       lot,
       seller,
-      creationCodeHash: keccak256(artifact.bytecode),
+      creationCodeHash,
       end: Number(end),
       timeout: Number(timeout),
       snapshotBlock: Number(block),

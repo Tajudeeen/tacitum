@@ -91,6 +91,7 @@ picker.onchange = () => {
   eth = selected.wallet;
   $("accounts").hidden = true;
   $("address").replaceChildren();
+  resetReview();
   user = undefined;
   q = null;
   clearPrivate();
@@ -133,6 +134,7 @@ async function verify() {
 }
 $("address").onchange = () => {
   clearPrivate();
+  resetReview();
   user = undefined;
   q = null;
   $("desk").hidden = true;
@@ -145,6 +147,7 @@ async function connect(selected) {
     eth,
     "Open this page in a browser with an injected wallet, such as MetaMask.",
   );
+  resetReview();
   user = undefined;
   q = null;
   clearPrivate();
@@ -214,6 +217,50 @@ $("share").onclick = async () => {
     note("Copy the selected link to share it.");
   }
 };
+const lotHash = "0x8cbdced28d2b6010a5b97e2a0795c5a1433d00531a0934e2428301d55aeee0d0";
+let lotUnits, reviewed;
+function resetReview() {
+  reviewed = null;
+  $("details").textContent = "";
+}
+for (const row of [...cfg.auctions].reverse())
+  $("previous").add(new Option("Round " + row.round + " · " + row.lot.slice(-6), row.lot));
+$("source").onchange = () => {
+  $("existing").hidden = $("source").value !== "existing";
+  resetReview();
+};
+$("previous").onchange = () => {
+  $("asset").value = $("previous").value;
+  resetReview();
+};
+$("asset").oninput = () => {
+  $("previous").value = "";
+  resetReview();
+};
+async function checkAsset(address) {
+  check(keccak256(await provider.getCode(address)) === lotHash,
+    "Unsupported token. Choose a reviewed tLOT contract.");
+  return new Contract(address, token, signer).balanceOf(user);
+}
+async function inspect() {
+  resetReview();
+  const address = getAddress($("asset").value.trim());
+  const balance = await checkAsset(address);
+  $("details").textContent = address + " · Your balance is " + formatUnits(balance, 6) + " tLOT";
+  reviewed = { address, user };
+  note(balance ? "Token verified. Enter the quantity to sell." : "No tLOT here. Check the selected wallet and round.", !balance);
+}
+async function saleTerms() {
+  if ($("source").value === "mint") return [ZeroAddress, ten];
+  const address = getAddress($("asset").value.trim());
+  check(reviewed?.address === address && reviewed.user === user, "Check token and balance first.");
+  const amount = $("quantity").value.trim();
+  check(/^\d{1,8}(\.\d{1,6})?$/.test(amount), "Use up to six decimal places.");
+  const units = parseUnits(amount, 6);
+  check(units > 0n, "Enter a positive quantity.");
+  check(units <= await checkAsset(address), "Insufficient tLOT in the selected wallet.");
+  return [address, units];
+}
 async function deploy() {
   const open = $("access").value === "open";
   const roster = open
@@ -229,12 +276,13 @@ async function deploy() {
     Number.isInteger(minutes) && minutes >= 10 && minutes <= 1440,
     "Choose 10 to 1440 minutes.",
   );
+  const [asset, units] = await saleTerms();
   const deadline = (await provider.getBlock("latest")).timestamp + minutes * 60;
   await verify();
   const auction = await factory().deploy(
-    ZeroAddress,
+    asset,
     cfg.wrapper,
-    ten,
+    units,
     deadline,
     open,
     roster,
@@ -266,8 +314,10 @@ async function load() {
     tx.data.length === 28294 + 7 * 64 &&
     keccak256(tx.data.slice(0, -7 * 64)) ===
       "0xdcba59933eb973105028ce20c6570075d4290ef67b9c61351528fb227dfc8ea6";
+  const round3 = tx.data.length > 512 &&
+    keccak256(tx.data.slice(0, -512)) === cfg.auctions.find(a => a.round === 3).creationCodeHash;
   check(
-    legacy ||
+    legacy || round3 ||
       (tx.data.startsWith(artifact.bytecode) &&
         tx.data.length === artifact.bytecode.length + 8 * 64),
     "Unknown auction build.",
@@ -277,10 +327,11 @@ async function load() {
     "0x" + tx.data.slice(-192),
   )[0];
   const instance = new Contract(r.contractAddress, artifact.abi, signer);
+  lotUnits = await instance.size();
   check(
     (await instance.cash()) === cfg.wrapper &&
       (await instance.seller()) === tx.from &&
-      (await instance.size()) === ten,
+      (legacy || round3 ? lotUnits === ten : lotUnits > 0n),
     "Unexpected terms.",
   );
   unrestricted = !legacy && (await instance.publicBidding());
@@ -289,6 +340,7 @@ async function load() {
     "Unexpected access mode.",
   );
   const tokenAddress = await instance.lot();
+  await checkAsset(tokenAddress);
   lot = new Contract(tokenAddress, token, signer);
   end = await instance.end();
   hash = h;
@@ -327,8 +379,10 @@ async function refresh() {
   $("shareBox").hidden = !(phase === 1n && before && count < 3n);
   $("link").value = location.origin + location.pathname + "?tx=" + hash;
   const actions = [];
-  if (phase === 0n && s && before)
-    actions.push((await lot.allowance(user, q.target)) >= ten ? "open" : "lot");
+  const quantity = formatUnits(lotUnits, 6) + " tLOT";
+  $("lot").textContent = "Approve " + quantity;
+  if (phase === 0n && s && before && held >= lotUnits)
+    actions.push((await lot.allowance(user, q.target)) >= lotUnits ? "open" : "lot");
   if (phase === 1n && before && eligible && count < 3n && dep === ZeroHash)
     actions.push((await cash.isOperator(user, q.target)) ? "bid" : "operator");
   if (phase === 1n && s && count === 0n) actions.push("cancel");
@@ -363,6 +417,7 @@ async function refresh() {
       " submissions",
     "Close · " + new Date(Number(end) * 1000).toLocaleString(),
     "Refund timeout · " + new Date(Number(timeout) * 1000).toLocaleString(),
+    "Lot · " + quantity + " · " + lot.target,
     "Your tLOT · " + formatUnits(held, 6),
     "Unclaimed lot · " + (owner === ZeroAddress ? "none" : owner),
   ].join("\n");
@@ -373,6 +428,8 @@ async function refresh() {
       : actions.length
         ? "Sign only after checking the auction and deadline."
         : "No action available. Refresh after the next change.";
+  if (phase === 0n && s && before && held < lotUnits)
+    $("hint").textContent = "Insufficient tLOT to open this sale. Restore the lot balance before the deadline.";
   if (!eligible && !s && phase === 1n && before)
     $("hint").textContent =
       "This address is outside the buyer list. Select the correct extension at the top, then Choose account and connect one of the three addresses above.";
@@ -498,6 +555,7 @@ const jobs = {
   use: () => connect($("address").value),
   choose,
   connect,
+  inspect,
   deploy,
   load,
   refresh: async () => {
@@ -507,7 +565,7 @@ const jobs = {
   mint: () => send(() => base.mint(user, ten)),
   approve: () => send(() => base.approve(cfg.wrapper, ten)),
   wrap: () => send(() => cash.wrap(user, ten)),
-  lot: () => send(() => lot.approve(q.target, ten)),
+  lot: () => send(() => lot.approve(q.target, lotUnits)),
   operator: () => send(() => cash.setOperator(q.target, end)),
 };
 for (const id of ["balance", "read", "resolve", "open", "bid"])

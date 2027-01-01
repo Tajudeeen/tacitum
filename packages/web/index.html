@@ -165,7 +165,7 @@
     </div>
     <h1>One lot. Sealed bids.</h1>
     <p>
-      Highest funded bid wins 10 tLOT. Pay the higher of the reserve and second
+      Highest funded bid wins the listed lot. Pay the higher of the reserve and second
       bid. At least two funded bids are required. Ties go to the first accepted
       bid.
     </p>
@@ -194,10 +194,26 @@
         <small>01 / SELLER</small>
         <h2>Start a test sale</h2>
         <p>
-          Deploy a new auction and mint 10 test lot tokens to your wallet. The
+          The
           clock starts at deployment. Approve the lot and open the sale before
           sharing.
         </p>
+        <label>Sale asset
+          <select id="source">
+            <option value="mint">Mint 10 new tLOT</option>
+            <option value="existing">Use existing tLOT</option>
+          </select>
+        </label>
+        <div id="existing" hidden>
+          <p>Only reviewed tLOT contracts on BSC testnet are supported. Each round has its own token address.</p>
+          <label>Previous sale
+            <select id="previous"><option value="">Enter an address</option></select>
+          </label>
+          <label>Token contract<input id="asset" autocomplete="off" placeholder="0x…" /></label>
+          <button id="inspect">Check token and balance</button>
+          <div><small id="details" role="status"></small></div>
+          <label>Quantity in tLOT<input id="quantity" inputmode="decimal" placeholder="Up to 6 decimal places" /></label>
+        </div>
         <label
           >Bidding access
           <select id="access">
@@ -262,7 +278,7 @@
         />
       </div>
       <div id="actions">
-        <button id="lot">Approve 10 tLOT</button>
+        <button id="lot">Approve lot</button>
         <button id="open">Encrypt reserve and open</button>
         <button id="operator">Authorize until close</button>
         <button id="bid">Encrypt and submit bid</button>

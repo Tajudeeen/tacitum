@@ -12,10 +12,10 @@ describe("Single-lot RFQ / local FHE simulation", function () {
     const data = await fhevm.createEncryptedInput(q.target, user.address).add64(amount).encrypt();
     return [data.handles[0], data.inputProof];
   }
-  async function open(reserve = 150, unrestricted = false) {
+  async function open(reserve = 150, unrestricted = false, units = 10) {
     end = (await ethers.provider.getBlock("latest")).timestamp + 100;
-    q = await ethers.deployContract("Tacitum", [lot.target, cash.target, 10, end, unrestricted, buyers.map(u=>unrestricted?ethers.ZeroAddress:u.address)]);
-    await send(lot.approve(q.target, 10));
+    q = await ethers.deployContract("Tacitum", [lot.target, cash.target, units, end, unrestricted, buyers.map(u=>unrestricted?ethers.ZeroAddress:u.address)]);
+    await send(lot.approve(q.target, units));
     await send(q.createRFQ(...await input(s, reserve)));
     for (const u of buyers) await send(cash.connect(u).setOperator(q.target, end));
   }
@@ -35,6 +35,30 @@ describe("Single-lot RFQ / local FHE simulation", function () {
     cash = await ethers.deployContract("TestCash");
     for (const u of buyers) await send(cash.mint(u.address,1000));
   });
+  // Both fixtures use OpenZeppelin ERC20 storage. Keep the existing balance
+  // while installing the actual chain-97 runtime without its chain-only constructor.
+  for (const reserve of [150,350]) {
+    it("delivers exactly a partial existing lot at reserve " + reserve, async () => {
+      const review = await ethers.deployContract("LotReviewFixture");
+      await assert.rejects(review.check(lot.target,375), /unsupported lot/);
+      const pilot = require("../artifacts/src/Pilot.sol/PilotLot.json");
+      await network.provider.send("hardhat_setCode", [lot.target, pilot.deployedBytecode]);
+      await review.check(lot.target,375);
+      await assert.rejects(review.check(lot.target,1001), /insufficient lot/);
+      await open(reserve,true,375);
+      assert.equal(await lot.balanceOf(s.address),625n);
+      assert.equal(await lot.balanceOf(q.target),375n);
+      assert.equal(await lot.allowance(s.address,q.target),0n);
+      const proof = await freeze([100,300,200]);
+      const sold = reserve <= 300;
+      await send(q.resolve(sold ? 2 : 0,proof));
+      await send(q.connect(sold ? b : s).claimLot());
+      assert.equal(await lot.balanceOf(q.target),0n);
+      assert.equal(await lot.balanceOf(s.address),sold ? 625n : 1000n);
+      assert.equal(await lot.balanceOf(b.address),sold ? 375n : 0n);
+      assert.equal(await lot.totalSupply(),1000n);
+    });
+  }
   const cases = [
     [100,300,200],[100,200,300],[300,100,200],[300,200,100],[200,100,300],[200,300,100],
     [300,300,100],[300,200,100,250],[100,300,200,350],[0,300,0],[1001,150,110],[1001,300,0],

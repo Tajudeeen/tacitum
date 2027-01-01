@@ -9,7 +9,14 @@ import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IER
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 
-/// Single auction. Local fixtures or a fixed BSC testnet pair.
+/// Reviewed non-proxy, fixed-supply PilotLot runtime on chain 97.
+library ReviewedLot {
+    function validate(IERC20Metadata asset, uint256 units, address seller) internal view {
+        require(address(asset).codehash == 0x8cbdced28d2b6010a5b97e2a0795c5a1433d00531a0934e2428301d55aeee0d0, "unsupported lot");
+        require(asset.balanceOf(seller) >= units, "insufficient lot");
+    }
+}
+
 contract Tacitum is ReentrancyGuard {
     using SafeERC20 for IERC20Metadata;
     enum Phase { Draft, Open, Pending, Closed }
@@ -39,10 +46,15 @@ contract Tacitum is ReentrancyGuard {
             FHE.setCoprocessor(ZamaConfig.getEthereumCoprocessorConfig());
         } else {
             Pilot.configure();
-            require(address(asset) == address(0) && units == 10e6 && address(payment) == Pilot.CASH, "pilot pair");
+            require(address(payment) == Pilot.CASH, "pilot pair");
             WrapperInfo wrapper = WrapperInfo(Pilot.CASH);
             require(wrapper.underlying() == Pilot.BASE && wrapper.rate() == 1, "wrapper changed");
-            asset = new PilotLot(msg.sender);
+            if (address(asset) == address(0)) {
+                require(units == 10e6, "pilot size");
+                asset = new PilotLot(msg.sender);
+            } else {
+                ReviewedLot.validate(asset, units, msg.sender);
+            }
         }
         require(address(asset) != address(payment) && asset.decimals() == 6 && payment.decimals() == 6, "pair");
         require(units > 0 && deadline > block.timestamp, "terms");
@@ -166,6 +178,10 @@ contract Tacitum is ReentrancyGuard {
     function claimLot() external nonReentrant {
         require(msg.sender == lotOwner, "not owner");
         lotOwner = address(0);
+        uint256 beforeRecipient = lot.balanceOf(msg.sender);
+        uint256 beforeEscrow = lot.balanceOf(address(this));
         lot.safeTransfer(msg.sender, size);
+        require(lot.balanceOf(msg.sender) == beforeRecipient + size &&
+            lot.balanceOf(address(this)) == beforeEscrow - size, "inexact delivery");
     }
 }
