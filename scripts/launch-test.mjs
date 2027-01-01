@@ -53,7 +53,7 @@ try {
         contentType: res.headers.get("content-type"),
       });
     }
-    assert.equal(url.origin, "https://bsc-rpc.publicnode.com");
+    assert.equal(url.origin, "https://bsc-dataseed.bnbchain.org");
     const { method, params, id } = req.postDataJSON();
     const result = await read(url, method, params);
     records.set(JSON.stringify([method, ...params]), result);

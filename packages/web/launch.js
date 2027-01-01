@@ -2,7 +2,7 @@ import { example, inspectLaunch, publicReader } from "./openfour.mjs";
 const el = (id) => document.getElementById(id);
 const form = document.querySelector("form");
 const list = document.querySelector("dl");
-const rpc = publicReader("https://bsc-rpc.publicnode.com");
+const rpc = publicReader("https://bsc-dataseed.bnbchain.org");
 const phases = [
   "Created",
   "Trading",

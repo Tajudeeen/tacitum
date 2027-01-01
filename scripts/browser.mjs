@@ -48,23 +48,33 @@ try {
   );
   responses["0x70a08231" + "0".repeat(24) + "1".repeat(40)] =
     abi.encodeFunctionResult("rate", [10000000]);
-  await page.addInitScript(({replies, address, code}) => {
-    window.calls = [];
-    window.ethereum = {
-      on() {},
-      request: async ({ method, params }) => {
-        calls.push(method);
-        if (method === "eth_accounts" || method === "eth_requestAccounts")
-          return ["0x1111111111111111111111111111111111111111"];
-        if (method === "eth_chainId") return window.chain || "0x61";
-        if (method === "eth_getCode") return params[0].toLowerCase() === address.toLowerCase() ? code : "0xabcd";
-        if (method === "eth_call") return replies[params[0].data];
-        if (method === "wallet_switchEthereumChain")
-          throw Object.assign(new Error("Declined"), { code: 4001 });
-        throw Error("Unexpected " + method);
-      },
-    };
-  }, {replies: responses, address: cfg.auctions[2].lot, code: pilot.deployedBytecode});
+  await page.addInitScript(
+    ({ replies, address, code }) => {
+      window.calls = [];
+      window.ethereum = {
+        on() {},
+        request: async ({ method, params }) => {
+          calls.push(method);
+          if (method === "eth_accounts" || method === "eth_requestAccounts")
+            return ["0x1111111111111111111111111111111111111111"];
+          if (method === "eth_chainId") return window.chain || "0x61";
+          if (method === "eth_getCode")
+            return params[0].toLowerCase() === address.toLowerCase()
+              ? code
+              : "0xabcd";
+          if (method === "eth_call") return replies[params[0].data];
+          if (method === "wallet_switchEthereumChain")
+            throw Object.assign(new Error("Declined"), { code: 4001 });
+          throw Error("Unexpected " + method);
+        },
+      };
+    },
+    {
+      replies: responses,
+      address: cfg.auctions[2].lot,
+      code: pilot.deployedBytecode,
+    },
+  );
   await page.reload();
   await page.evaluate(() => (window.chain = "0x1"));
   await page.click("#connect");
@@ -75,6 +85,7 @@ try {
   await page.fill("#hash", "invalid");
   await page.click("#load");
   await page.getByText(/Enter a deployment/).waitFor();
+  await page.click("[data-panel=setup]");
   assert.equal(await page.inputValue("#access"), "open");
   assert(await page.isHidden("#invites"));
   assert.equal(await page.locator("#prove").count(), 0);
@@ -86,8 +97,16 @@ try {
   await page.click("#inspect");
   await page.getByText(/Your balance is 10.0 tLOT/).waitFor();
   await page.setViewportSize({ width: 360, height: 820 });
-  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  for (const [quantity, message] of [["0", /positive quantity/], ["0.0000001", /six decimal/], ["11", /Insufficient tLOT/]]) {
+  assert(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  );
+  for (const [quantity, message] of [
+    ["0", /positive quantity/],
+    ["0.0000001", /six decimal/],
+    ["11", /Insufficient tLOT/],
+  ]) {
     await page.fill("#quantity", quantity);
     await page.click("#deploy");
     await page.getByText(message).waitFor();
@@ -96,7 +115,9 @@ try {
   await page.click("#deploy");
   await page.getByText(/Check token and balance first/).waitFor();
   await page.selectOption("#source", "mint");
-  console.log("Reviewed token, mobile layout, quantity and stale review guards passed");
+  console.log(
+    "Reviewed token, mobile layout, quantity and stale review guards passed",
+  );
   await page.selectOption("#access", "invite");
   assert(await page.isVisible("#invites"));
   for (const id of ["a", "b", "c"])
@@ -104,6 +125,7 @@ try {
   await page.click("#deploy");
   await page.getByText(/three distinct buyers/).waitFor();
   await page.evaluate(() => (window.chain = "0x38"));
+  await page.click("[data-panel=fund]");
   await page.click("#mint");
   await page.getByText(/Switch to BSC testnet/).waitFor();
   assert(!(await page.evaluate(() => calls.includes("eth_sendTransaction"))));
@@ -130,6 +152,7 @@ try {
       }),
     );
   });
+  await page.click("[data-panel=join]");
   await page.fill("#hash", "");
   await page.selectOption("#wallet", { label: "Second wallet" });
   await page.click("#choose");
@@ -139,6 +162,7 @@ try {
   await page.click("#use");
   await page.getByText(/Connected · 0x4444/).waitFor();
   console.log("Second account selected and verified");
+  await page.click("[data-panel=setup]");
   await page.selectOption("#access", "open");
   assert(await page.isHidden("#invites"));
   console.log("Open by default, optional invitations, no buyer signatures");

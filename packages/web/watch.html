@@ -4,183 +4,28 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Round 03 · Tacitum</title>
-    <style>
-      #dates {
-        white-space: pre-line;
-      }
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        color: #eee;
-        background: #111311;
-        margin: 0 auto;
-        padding: 0 5vw 50px;
-        max-width: 1150px;
-        font:
-          16px/1.5 system-ui,
-          sans-serif;
-      }
-      a {
-        color: #91ffad;
-        text-underline-offset: 4px;
-      }
-      header,
-      footer,
-      .line,
-      .row {
-        display: flex;
-        gap: 15px;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-      }
-      header,
-      footer {
-        padding: 24px 0;
-      }
-      header {
-        border-bottom: 1px solid #343834;
-      }
-      header a {
-        text-decoration: none;
-        letter-spacing: 0.18em;
-        color: #fff;
-        font-weight: 800;
-      }
-      small,
-      .mono,
-      button {
-        font:
-          13px/1.5 ui-monospace,
-          monospace;
-        color: #b0bab0;
-      }
-      small {
-        letter-spacing: 0.08em;
-      }
-      h1 {
-        font-size: clamp(34px, 5vw, 62px);
-        letter-spacing: -0.055em;
-        margin: 36px 0 0;
-        line-height: 1.15;
-      }
-      h2 {
-        font-size: 20px;
-        margin: 0 0 12px;
-        letter-spacing: -0.03em;
-      }
-      p {
-        color: #c1c9c0;
-        margin: 10px 0 20px;
-      }
-      section {
-        border: 1px solid #363b36;
-        background: #191c19;
-        padding: clamp(16px, 3vw, 28px);
-        min-width: 0;
-      }
-      .grid {
-        display: grid;
-        grid-template-columns: 1.15fr 1fr;
-        gap: 16px;
-        margin-block: 16px;
-      }
-      #clock {
-        font: clamp(37px, 6vw, 64px)/1.4 monospace;
-        color: #83ff99;
-        letter-spacing: -0.05em;
-      }
-      #stage {
-        color: #83ff99;
-      }
-      #status {
-        letter-spacing: 0;
-      }
-      #status.warn {
-        color: #ffcb74;
-      }
-      button {
-        cursor: pointer;
-        background: transparent;
-        color: white;
-        border: 1px solid #555;
-        padding: 8px 14px;
-      }
-      button:disabled {
-        opacity: 0.6;
-      }
-      #desk {
-        display: inline-block;
-        text-decoration: none;
-        background: #76ff8f;
-        color: #101510;
-        font-weight: 650;
-        padding: 10px 16px;
-      }
-      #desk:hover {
-        background: #a4ffba;
-      }
-      .row {
-        border-top: 1px solid #363b36;
-        padding: 15px 0;
-        display: grid;
-        grid-template-columns: 1.1fr 1fr 1fr auto;
-      }
-      .row a:last-child {
-        text-align: right;
-      }
-      .row .mono {
-        text-decoration: none;
-      }
-      strong {
-        font-weight: 600;
-      }
-      .muted {
-        color: #a9b3a9;
-      }
-      footer {
-        font-size: 14px;
-      }
-      .row:last-child {
-        padding-bottom: 0;
-      }
-      #lot {
-        overflow-wrap: anywhere;
-      }
-      @media (max-width: 740px) {
-        .grid {
-          grid-template-columns: 1fr;
-        }
-        .row {
-          grid-template-columns: 1fr auto;
-          gap: 6px;
-        }
-        .row a:last-child {
-          grid-column: 2;
-          grid-row: 1;
-        }
-        .row .mono {
-          font-size: 12px;
-        }
-        header,
-        footer {
-          gap: 10px;
-        }
-        header small {
-          font-size: 11px;
-        }
-      }
-    </style>
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./design.css" />
   </head>
-  <body>
-    <header><a href="/">◩ TACITUM</a><small>BSC TESTNET / 97</small></header>
+  <body class="watch">
+    <header>
+      <div class="nav">
+        <a class="brand" href="/"><img src="./mark.svg" alt="" />Tacitum</a>
+        <nav class="menu">
+          <a data-view="index" href="/">Auction desk</a
+          ><a data-view="markets" href="/markets.html">Markets</a
+          ><a data-view="portfolio" href="/markets.html?view=portfolio"
+            >Portfolio</a
+          ><a data-view="openfour" href="/openfour.html">OpenFour</a>
+        </nav>
+        <span class="network">BSC Testnet</span
+        ><a class="primary" href="/#setup">+ New auction</a>
+      </div>
+    </header>
     <main>
+      <small class="kicker">Auction monitor</small>
       <h1 id="title">Checking auction…</h1>
-      <p id="intro">
-        Anyone can inspect the public receipts
-        without a wallet.
-      </p>
+      <p id="intro">Anyone can inspect the public receipts without a wallet.</p>
       <div class="line">
         <small id="status" role="status">Checking BSC testnet…</small
         ><button id="refresh">Refresh</button>
@@ -207,9 +52,7 @@
           <h2>Public receipts</h2>
           <small>01 JAN 2027 · OPEN BIDDING</small>
         </div>
-        <p id="summary">
-          Check private balances in each wallet.
-        </p>
+        <p id="summary">Check private balances in each wallet.</p>
         <div id="timeline"></div>
       </section>
       <div class="grid">
@@ -229,15 +72,18 @@
     </main>
     <footer>
       <a href="./markets.html">All pilot rounds</a>
-      <a id="other"
+      <a
+        id="other"
         href="https://github.com/Tajudeeen/tacitum/blob/main/evidence/round-3-claims.json"
         >Settlement receipts</a
       >
       <a id="contract">Auction contract</a
-      ><a id="audit"
+      ><a
+        id="audit"
         href="https://github.com/Tajudeeen/tacitum/blob/main/scripts/audit-round.mjs"
         >Reproduce checks</a
-      ><a id="data"
+      ><a
+        id="data"
         href="https://github.com/Tajudeeen/tacitum/blob/main/evidence/round-3.json"
         >Receipt data</a
       >

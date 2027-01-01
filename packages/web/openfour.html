@@ -5,178 +5,23 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
     <title>Check an OpenFour launch · Tacitum</title>
-    <style>
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        background: #101210;
-        color: #edf2ec;
-        font:
-          16px/1.55 system-ui,
-          sans-serif;
-      }
-      header,
-      main,
-      footer {
-        width: min(1000px, 91%);
-        margin: auto;
-      }
-      header,
-      footer,
-      .actions {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 14px;
-      }
-      header,
-      footer {
-        padding: 22px 0;
-        border-bottom: 1px solid #333b34;
-      }
-      footer {
-        margin-top: 32px;
-        border-top: 1px solid #333b34;
-        font-size: 14px;
-      }
-      a {
-        color: #98f8a1;
-        text-underline-offset: 4px;
-      }
-      header a:first-child {
-        font-weight: 750;
-        letter-spacing: 3px;
-        text-decoration: none;
-        color: white;
-      }
-      .eyebrow,
-      small,
-      dt,
-      dd,
-      input {
-        font:
-          14px/1.5 ui-monospace,
-          monospace;
-      }
-      .eyebrow {
-        color: #95ef9f;
-        letter-spacing: 0.08em;
-        margin: 42px 0 12px;
-      }
-      h1 {
-        font-size: clamp(36px, 6vw, 68px);
-        line-height: 1.04;
-        letter-spacing: -0.05em;
-        margin: 0;
-      }
-      p {
-        color: #c4ccc4;
-        max-width: 680px;
-      }
-      section,
-      form {
-        padding: clamp(16px, 3vw, 30px);
-        border: 1px solid #354038;
-        border-radius: 14px;
-        background: #191d19;
-        margin: 22px 0;
-      }
-      label {
-        font-weight: 650;
-      }
-      input {
-        width: 100%;
-        display: block;
-        color: white;
-        background: #101310;
-        border: 1px solid #4b5d50;
-        border-radius: 7px;
-        padding: 14px;
-        margin: 12px 0 18px;
-        font-size: 16px;
-      }
-      button {
-        font: 600 15px system-ui;
-        cursor: pointer;
-        border: 1px solid #475649;
-        border-radius: 7px;
-        padding: 13px 18px;
-        background: transparent;
-        color: white;
-      }
-      button[type="submit"] {
-        background: #96fa9f;
-        color: #0b2310;
-      }
-      button:disabled {
-        opacity: 0.55;
-        cursor: wait;
-      }
-      button:hover,
-      input:focus {
-        border-color: #9cf8a6;
-      }
-      .actions {
-        justify-content: start;
-      }
-      small {
-        color: #adb7ab;
-        display: block;
-        margin-top: 14px;
-      }
-      h2 {
-        margin: 0;
-        font-size: 24px;
-        letter-spacing: -0.025em;
-      }
-      dl {
-        display: grid;
-        grid-template-columns: 155px minmax(0, 1fr);
-        margin: 18px 0;
-      }
-      dd,
-      dt {
-        margin: 0;
-        border-top: 1px solid #333b34;
-        padding: 10px 0;
-        overflow-wrap: anywhere;
-      }
-      dt {
-        color: #b6c3b8;
-      }
-      #status {
-        color: #ffce85;
-      }
-      aside {
-        padding: 16px;
-        border-left: 3px solid #edbe73;
-        background: #26251f;
-        color: #ffdb9f;
-      }
-      @media (max-width: 620px) {
-        dl {
-          display: block;
-        }
-        dd {
-          border: 0;
-          padding-top: 0;
-        }
-        dt {
-          padding-bottom: 3px;
-        }
-        button {
-          width: 100%;
-        }
-      }
-    </style>
+    <link rel="icon" href="./mark.svg" />
+    <link rel="stylesheet" href="./design.css" />
   </head>
-  <body>
+  <body class="openfour">
     <header>
-      <a href="/">◩ TACITUM</a
-      ><a href="/markets.html">Markets &amp; portfolio</a>
+      <div class="nav">
+        <a class="brand" href="/"><img src="./mark.svg" alt="" />Tacitum</a>
+        <nav class="menu">
+          <a data-view="index" href="/">Auction desk</a
+          ><a data-view="markets" href="/markets.html">Markets</a
+          ><a data-view="portfolio" href="/markets.html?view=portfolio"
+            >Portfolio</a
+          ><a data-view="openfour" href="/openfour.html">OpenFour</a>
+        </nav>
+        <span class="network">Mainnet · Read only</span
+        ><a class="primary" href="/#setup">+ New auction</a>
+      </div>
     </header>
     <main>
       <div class="eyebrow">BSC MAINNET / READ ONLY</div>
@@ -200,7 +45,7 @@
           <button type="button" id="example">Try a recorded launch</button>
         </div>
         <small
-          >PublicNode receives the transaction hash and network request. Use
+          >The BNB Chain RPC receives the transaction hash and network request. Use
           public transaction hashes only.</small
         >
       </form>

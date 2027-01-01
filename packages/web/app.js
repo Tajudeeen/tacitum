@@ -11,7 +11,7 @@ import {
   formatUnits,
   AbiCoder,
 } from "ethers";
-import resale from "../../evidence/round-4.json";
+
 import cfg from "../../deployments/97.json";
 import artifact from "../contracts/artifacts/src/Tacitum.sol/Tacitum.json";
 const $ = (id) => document.getElementById(id);
@@ -98,6 +98,8 @@ picker.onchange = () => {
   clearPrivate();
   $("desk").hidden = true;
   $("status").textContent = "";
+  $("terms").hidden = true;
+  $("refresh").hidden = true;
   $("connect").textContent = "Connect wallet";
   note("Connect the selected extension to check its active account.");
 };
@@ -140,6 +142,8 @@ $("address").onchange = () => {
   q = null;
   $("desk").hidden = true;
   $("status").textContent = "";
+  $("terms").hidden = true;
+  $("refresh").hidden = true;
   $("connect").textContent = "Connect wallet";
   note("Click Use selected address to verify it.");
 };
@@ -154,6 +158,8 @@ async function connect(selected) {
   clearPrivate();
   $("desk").hidden = true;
   $("status").textContent = "";
+  $("terms").hidden = true;
+  $("refresh").hidden = true;
   const accounts = (await eth.request({ method: "eth_requestAccounts" })).map(
     (a) => getAddress(a.toLowerCase()),
   );
@@ -316,8 +322,20 @@ async function load() {
   q = null;
   $("desk").hidden = true;
   $("status").textContent = "";
+  $("terms").hidden = true;
+  $("refresh").hidden = true;
   clearPrivate();
-  const h = $("hash").value.trim();
+  let h = $("hash").value.trim();
+  if (h.startsWith("https://") || h.startsWith("http://")) {
+    const url = new URL(h);
+    check(
+      url.origin === location.origin ||
+        url.origin === "https://tacitum.onrender.com",
+      "Use a Tacitum link or deployment hash.",
+    );
+    h = url.searchParams.get("tx") || "";
+    $("hash").value = h;
+  }
   check(/^0x[0-9a-f]{64}$/i.test(h), "Enter a deployment transaction hash.");
   const [tx, r] = await Promise.all([
     provider.getTransaction(h),
@@ -452,7 +470,7 @@ async function refresh() {
     );
   if (phase === 1n && before && eligible && count < 3n && dep === ZeroHash)
     actions.push((await cash.isOperator(user, q.target)) ? "bid" : "operator");
-  if (phase === 1n && s && count === 0n) actions.push("cancel");
+  if (phase === 1n && s && count === 0n && before) actions.push("cancel");
   if (phase === 1n && !before && !expired) actions.push("finalize");
   if (phase === 2n && !expired) actions.push("resolve");
   if ((phase === 1n || phase === 2n) && expired) actions.push("expire");
@@ -518,13 +536,28 @@ async function refresh() {
   if (actions.includes("expire"))
     $("hint").textContent =
       "Settlement timed out. Trigger refunds before collecting the lot or withdrawing cash.";
+  if (actions.includes("expire") && count === 0n)
+    $("hint").textContent =
+      "No bids arrived before the deadline. Select Refund after timeout to close the auction. The seller can then collect the lot.";
+  if (phase === 3n && count === 0n)
+    $("hint").textContent =
+      owner === user
+        ? "The auction closed without bids. Collect your " +
+          quantity +
+          " to return it to this wallet."
+        : owner === ZeroAddress
+          ? "The seller has collected the lot. No bids were submitted."
+          : "The seller can now collect the lot.";
   $("amountBox").hidden = !actions.includes("open") && !actions.includes("bid");
   $("caption").textContent =
     (s ? "Private reserve" : "Sealed bid") + " in cUSDCMock";
   for (const el of $("actions").children) el.hidden = !actions.includes(el.id);
   $("caseStudy").hidden = true;
   $("desk").hidden = false;
-  $("setup").before($("desk"));
+  $("refresh").hidden = false;
+  $("actionSlot").append($("desk"));
+  $("terms").hidden = false;
+  panel("join");
 }
 async function send(fn) {
   await verify();
@@ -633,6 +666,8 @@ $("hash").oninput = () => {
   clearPrivate();
   $("desk").hidden = true;
   $("status").textContent = "";
+  $("terms").hidden = true;
+  $("refresh").hidden = true;
 };
 const jobs = {
   use: () => connect($("address").value),
@@ -656,8 +691,37 @@ for (const id of ["balance", "read", "resolve", "open", "bid"])
 for (const id of ["cancel", "expire", "claimCash", "claimLot", "finalize"])
   jobs[id] = () => send(() => q[id === "finalize" ? "finalizeRFQ" : id]());
 $("hash").value = new URLSearchParams(location.search).get("tx") || "";
-if ($("hash").value && $("hash").value.toLowerCase() !== resale.events[0].tx)
+const tabs = [...document.querySelectorAll("[data-panel]")];
+function panel(id) {
+  for (const tab of tabs) {
+    const selected = tab.dataset.panel === id;
+    $(tab.dataset.panel).hidden = !selected;
+    tab.setAttribute("aria-pressed", String(selected));
+  }
+  clearPrivate();
+}
+for (const tab of tabs) tab.onclick = () => panel(tab.dataset.panel);
+function selectFromLink() {
+  const key = location.hash.slice(1);
+  if (tabs.some((t) => t.dataset.panel === key)) {
+    panel(key);
+    $("workspace").scrollIntoView();
+  }
+}
+window.addEventListener("hashchange", selectFromLink);
+document.querySelector(".feature a[href='#setup']").onclick = (event) => {
+  event.preventDefault();
+  panel("setup");
+  $("workspace").scrollIntoView();
+};
+if ($("hash").value) {
   $("caseStudy").hidden = true;
+  note(
+    "Connect the wallet you want to use. Tacitum will verify this auction and show your role.",
+  );
+}
+panel("join");
+selectFromLink();
 for (const [id, fn] of Object.entries(jobs))
   $(id).onclick = async () => {
     if (busy) return;
@@ -665,9 +729,14 @@ for (const [id, fn] of Object.entries(jobs))
     clearOutput();
     note("Checking wallet and network…");
     try {
+      if (id === "load" && !user) {
+        await connect();
+        return;
+      }
       if (id !== "connect" && id !== "choose" && id !== "use") await verify();
       await fn();
     } catch (e) {
+      $("feedback").scrollIntoView({ block: "nearest" });
       note(
         e.code === 4001 || e.code === "ACTION_REJECTED"
           ? "Wallet request declined."
@@ -680,6 +749,8 @@ for (const [id, fn] of Object.entries(jobs))
       );
     } finally {
       busy = false;
+      if ($("notice").classList.contains("warn"))
+        $("notice").scrollIntoView({ block: "nearest" });
       for (const b of document.querySelectorAll("button,input,select"))
         b.disabled = false;
     }
