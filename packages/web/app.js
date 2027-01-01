@@ -11,6 +11,7 @@ import {
   formatUnits,
   AbiCoder,
 } from "ethers";
+import resale from "../../evidence/round-4.json";
 import cfg from "../../deployments/97.json";
 import artifact from "../contracts/artifacts/src/Tacitum.sol/Tacitum.json";
 const $ = (id) => document.getElementById(id);
@@ -217,14 +218,17 @@ $("share").onclick = async () => {
     note("Copy the selected link to share it.");
   }
 };
-const lotHash = "0x8cbdced28d2b6010a5b97e2a0795c5a1433d00531a0934e2428301d55aeee0d0";
+const lotHash =
+  "0x8cbdced28d2b6010a5b97e2a0795c5a1433d00531a0934e2428301d55aeee0d0";
 let lotUnits, reviewed;
 function resetReview() {
   reviewed = null;
   $("details").textContent = "";
 }
 for (const row of [...cfg.auctions].reverse())
-  $("previous").add(new Option("Round " + row.round + " · " + row.lot.slice(-6), row.lot));
+  $("previous").add(
+    new Option("Round " + row.round + " · " + row.lot.slice(-6), row.lot),
+  );
 $("source").onchange = () => {
   $("existing").hidden = $("source").value !== "existing";
   resetReview();
@@ -238,27 +242,41 @@ $("asset").oninput = () => {
   resetReview();
 };
 async function checkAsset(address) {
-  check(keccak256(await provider.getCode(address)) === lotHash,
-    "Unsupported token. Choose a reviewed tLOT contract.");
+  check(
+    keccak256(await provider.getCode(address)) === lotHash,
+    "Unsupported token. Choose a reviewed tLOT contract.",
+  );
   return new Contract(address, token, signer).balanceOf(user);
 }
 async function inspect() {
   resetReview();
   const address = getAddress($("asset").value.trim());
   const balance = await checkAsset(address);
-  $("details").textContent = address + " · Your balance is " + formatUnits(balance, 6) + " tLOT";
+  $("details").textContent =
+    address + " · Your balance is " + formatUnits(balance, 6) + " tLOT";
   reviewed = { address, user };
-  note(balance ? "Token verified. Enter the quantity to sell." : "No tLOT here. Check the selected wallet and round.", !balance);
+  note(
+    balance
+      ? "Token verified. Enter the quantity to sell."
+      : "No tLOT here. Check the selected wallet and round.",
+    !balance,
+  );
 }
 async function saleTerms() {
   if ($("source").value === "mint") return [ZeroAddress, ten];
   const address = getAddress($("asset").value.trim());
-  check(reviewed?.address === address && reviewed.user === user, "Check token and balance first.");
+  check(
+    reviewed?.address === address && reviewed.user === user,
+    "Check token and balance first.",
+  );
   const amount = $("quantity").value.trim();
   check(/^\d{1,8}(\.\d{1,6})?$/.test(amount), "Use up to six decimal places.");
   const units = parseUnits(amount, 6);
   check(units > 0n, "Enter a positive quantity.");
-  check(units <= await checkAsset(address), "Insufficient tLOT in the selected wallet.");
+  check(
+    units <= (await checkAsset(address)),
+    "Insufficient tLOT in the selected wallet.",
+  );
   return [address, units];
 }
 async function deploy() {
@@ -314,10 +332,13 @@ async function load() {
     tx.data.length === 28294 + 7 * 64 &&
     keccak256(tx.data.slice(0, -7 * 64)) ===
       "0xdcba59933eb973105028ce20c6570075d4290ef67b9c61351528fb227dfc8ea6";
-  const round3 = tx.data.length > 512 &&
-    keccak256(tx.data.slice(0, -512)) === cfg.auctions.find(a => a.round === 3).creationCodeHash;
+  const round3 =
+    tx.data.length > 512 &&
+    keccak256(tx.data.slice(0, -512)) ===
+      cfg.auctions.find((a) => a.round === 3).creationCodeHash;
   check(
-    legacy || round3 ||
+    legacy ||
+      round3 ||
       (tx.data.startsWith(artifact.bytecode) &&
         tx.data.length === artifact.bytecode.length + 8 * 64),
     "Unknown auction build.",
@@ -348,6 +369,47 @@ async function load() {
   history.replaceState(null, "", "?tx=" + h);
   await refresh();
   note("Auction verified. Check the status and wallet role below.");
+}
+let clock;
+function showClock(phase, now, deadline, timeout) {
+  clearInterval(clock);
+  const inWindow = now < deadline && phase < 2n;
+  const target = inWindow ? deadline : timeout;
+  const start = performance.now();
+  const tick = () => {
+    const left =
+      Number(target - now) - Math.floor((performance.now() - start) / 1000);
+    $("timerLabel").textContent = inWindow
+      ? "Time to close"
+      : "Time to refund window";
+    if (
+      phase === 3n ||
+      (phase === 0n && !inWindow) ||
+      now >= timeout ||
+      left <= 0
+    ) {
+      $("timerLabel").textContent = "Auction status";
+      $("timer").textContent =
+        phase === 3n
+          ? "Closed"
+          : phase === 0n
+            ? "Draft expired"
+            : now >= timeout
+              ? "Refund available"
+              : "Refresh to update";
+      clearInterval(clock);
+      return;
+    }
+    $("timer").textContent = [
+      Math.floor(left / 3600),
+      Math.floor(left / 60) % 60,
+      left % 60,
+    ]
+      .map((n) => String(n).padStart(2, "0"))
+      .join(":");
+  };
+  clock = setInterval(tick, 1000);
+  tick();
 }
 async function refresh() {
   check(q, "Verify a deployment first.");
@@ -380,9 +442,14 @@ async function refresh() {
   $("link").value = location.origin + location.pathname + "?tx=" + hash;
   const actions = [];
   const quantity = formatUnits(lotUnits, 6) + " tLOT";
+  $("saleSize").textContent = quantity;
+  $("submissions").textContent = count + " of 3";
+  showClock(phase, now, end, timeout);
   $("lot").textContent = "Approve " + quantity;
   if (phase === 0n && s && before && held >= lotUnits)
-    actions.push((await lot.allowance(user, q.target)) >= lotUnits ? "open" : "lot");
+    actions.push(
+      (await lot.allowance(user, q.target)) >= lotUnits ? "open" : "lot",
+    );
   if (phase === 1n && before && eligible && count < 3n && dep === ZeroHash)
     actions.push((await cash.isOperator(user, q.target)) ? "bid" : "operator");
   if (phase === 1n && s && count === 0n) actions.push("cancel");
@@ -429,17 +496,33 @@ async function refresh() {
         ? "Sign only after checking the auction and deadline."
         : "No action available. Refresh after the next change.";
   if (phase === 0n && s && before && held < lotUnits)
-    $("hint").textContent = "Insufficient tLOT to open this sale. Restore the lot balance before the deadline.";
+    $("hint").textContent =
+      "Insufficient tLOT to open this sale. Restore the lot balance before the deadline.";
   if (!eligible && !s && phase === 1n && before)
     $("hint").textContent =
       "This address is outside the buyer list. Select the correct extension at the top, then Choose account and connect one of the three addresses above.";
   if (phase === 1n && before && count === 3n)
     $("hint").textContent =
       "All three slots are filled. Refresh after the deadline to compute the outcome.";
+  if (phase === 1n && before && dep !== ZeroHash)
+    $("hint").textContent =
+      "Bid submitted. Read your deposit to check how much was funded. You cannot submit a second bid.";
+  if (actions.includes("finalize"))
+    $("hint").textContent =
+      count < 2n
+        ? "Fewer than two submissions. Compute outcome to return the lot and release refunds."
+        : "Bidding has closed. Compute the outcome, then verify the proof before the refund deadline.";
+  if (actions.includes("resolve"))
+    $("hint").textContent =
+      "Verify the proof before the refund deadline. If the result is still being prepared, retry shortly.";
+  if (actions.includes("expire"))
+    $("hint").textContent =
+      "Settlement timed out. Trigger refunds before collecting the lot or withdrawing cash.";
   $("amountBox").hidden = !actions.includes("open") && !actions.includes("bid");
   $("caption").textContent =
     (s ? "Private reserve" : "Sealed bid") + " in cUSDCMock";
   for (const el of $("actions").children) el.hidden = !actions.includes(el.id);
+  $("caseStudy").hidden = true;
   $("desk").hidden = false;
   $("setup").before($("desk"));
 }
@@ -573,6 +656,8 @@ for (const id of ["balance", "read", "resolve", "open", "bid"])
 for (const id of ["cancel", "expire", "claimCash", "claimLot", "finalize"])
   jobs[id] = () => send(() => q[id === "finalize" ? "finalizeRFQ" : id]());
 $("hash").value = new URLSearchParams(location.search).get("tx") || "";
+if ($("hash").value && $("hash").value.toLowerCase() !== resale.events[0].tx)
+  $("caseStudy").hidden = true;
 for (const [id, fn] of Object.entries(jobs))
   $(id).onclick = async () => {
     if (busy) return;

@@ -59,6 +59,43 @@ describe("Single-lot RFQ / local FHE simulation", function () {
       assert.equal(await lot.totalSupply(),1000n);
     });
   }
+  it("failed resale returns the lot and preserves unpaid credit through stalled and partial withdrawals", async () => {
+    await open(400,true,400);
+    const proof = await freeze([100,300,200]);
+    await send(q.connect(x).resolve(0,proof));
+    await assert.rejects(q.claimCash(),/no credit/);
+    await assert.rejects(q.connect(b).claimLot(),/not owner/);
+    await send(q.claimLot());
+    assert.equal(await lot.balanceOf(s.address),1000n);
+    assert.equal(await lot.balanceOf(q.target),0n);
+    const credit = () => read(q,q.credit(b.address),b);
+    const balance = u => read(cash,cash.confidentialBalanceOf(u.address),u);
+    for (const [cap,remaining] of [[0,300],[125,175],[300,0],[300,0]]) {
+      await send(cash.setCap(q.target,cap));
+      await send(q.connect(b).claimCash());
+      assert.equal(await credit(),BigInt(remaining));
+      assert.equal(await balance(b),1000n-BigInt(remaining));
+    }
+    for (const u of [a,c]) {
+      await send(q.connect(u).claimCash());
+      assert.equal(await balance(u),1000n);
+      assert.equal(await read(q,q.credit(u.address),u),0n);
+    }
+  });
+  it("rejects bids at the exact closing block and protects buyer credit after settlement", async () => {
+    await open(400,true,400);
+    await bid(a,100);
+    await bid(b,300);
+    await at(end);
+    await assert.rejects(bid(c,200),/closed/);
+    await send(q.finalizeRFQ());
+    const proof = (await fhevm.publicDecrypt([await q.outcome(),await q.domain()])).decryptionProof;
+    await send(q.resolve(0,proof));
+    const handle = await q.credit(b.address);
+    assert.equal(await read(q,handle,b),300n);
+    for (const u of [s,a,c,x]) await assert.rejects(read(q,handle,u));
+    await assert.rejects(fhevm.publicDecrypt([handle]));
+  });
   const cases = [
     [100,300,200],[100,200,300],[300,100,200],[300,200,100],[200,100,300],[200,300,100],
     [300,300,100],[300,200,100,250],[100,300,200,350],[0,300,0],[1001,150,110],[1001,300,0],

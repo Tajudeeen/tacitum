@@ -1,0 +1,14 @@
+{
+  "hash": "0x1f6c82ee24225ada303f55e4d45f40a154a20d4db668a26d78fe583d442f0b97",
+  "registry": "0x912CEf0C3aE9Ab6eB3Ec87cab69371cFb317Ab94",
+  "core": "0xebe7b6C1089D9F72aD07f34E36d898e44E5e27f3",
+  "token": "0x3163bC6cAEC5CD49FaC7D709F048b8Ba48eDFfFF",
+  "creator": "0x3D52B8eEa229d90827811c109FDF58df7EBc754D",
+  "vault": "0x643DA8974dA82947834919AF35D2a76893E33982",
+  "preset": "1778027615723",
+  "decimals": 18,
+  "paused": false,
+  "phase": 1,
+  "launchBlock": 142764991,
+  "checkedBlock": 142767216
+}

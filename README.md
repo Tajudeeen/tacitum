@@ -4,9 +4,17 @@ A treasury escrows one public token lot. Accept up to three sealed offers throug
 
 **BSC testnet pilot.** [Wallet walkthrough](USAGE.md) · [Read-only probe](evidence/bsc-probe.txt) · [Network settings](deployments/97.json). The new open mode is a testnet pilot. The local suite uses simulated FHE. The desk uses an injected wallet and Zama SDK for chain 97.
 
+## Check an OpenFour launch
+
+[Read-only launch checker](https://tacitum.onrender.com/openfour.html) · [Recorded example](evidence/openfour-launch.json) · [Three-minute walkthrough](DEMO.md)
+
+Select **Try a recorded launch** or enter a BSC mainnet launch transaction. The checker reads the current Core from the OpenFour registry, requires one matching TokenCreated event and compares its creator, token, vault, preset, token module, quote asset and creation block with the Core record. It displays pause state, vault phase and decimals. No wallet is required. All mainnet tokens are blocked from testnet auctions.
+
+Run `node scripts/check-openfour.mjs` or pass a launch hash as the first argument. Set `BSC_MAINNET_RPC` to change the CLI endpoint. Later checks can show a different phase or pause state. The example is for provenance only. It is not an endorsement. After building, run `node scripts/launch-test.mjs` with Playwright Chromium for the read-only browser smoke test.
+
 ## Reuse an existing lot
 
-Choose **Use existing tLOT** on the [seller desk](https://tacitum.onrender.com/). The auction accepts partial quantities from contracts matching the reviewed PilotLot runtime. It checks the seller balance at deployment and verifies actual escrow and delivery. The default still issues a new 10 tLOT supply. [Test a partial sale and a failed reserve](USAGE.md). Existing-token settlement has local coverage only until new wallet receipts are recorded. OpenFour assets remain unsupported.
+Choose **Use existing tLOT** on the [seller desk](https://tacitum.onrender.com/). The auction accepts partial quantities from contracts matching the reviewed PilotLot runtime. It checks the seller balance at deployment and verifies actual escrow and delivery. The default still issues a new 10 tLOT supply. [Test a partial sale and a failed reserve](USAGE.md). Existing-token settlement has local coverage only until new wallet receipts are recorded. OpenFour assets cannot enter escrow.
 
 ## Live test evidence
 

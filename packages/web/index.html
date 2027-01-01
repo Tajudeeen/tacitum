@@ -141,15 +141,204 @@
           width: 100%;
         }
       }
+      body {
+        max-width: 1200px;
+        background: #101210;
+        color: #eef2ec;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      header a,
+      footer a,
+      .feature a {
+        color: #acf7b4;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      header strong {
+        color: #eef2ec;
+      }
+      .feature {
+        padding: 36px 0;
+        display: grid;
+        grid-template-columns: 1.5fr 1fr;
+        align-items: center;
+        gap: 32px;
+      }
+      h1 {
+        margin: 8px 0 16px;
+        font-size: clamp(36px, 5vw, 61px);
+        font-weight: 650;
+      }
+      .feature p {
+        margin: 0 0 12px;
+      }
+      .feature:has(aside[hidden]) {
+        grid-template-columns: 1fr;
+        padding: 18px 0;
+      }
+      .feature:has(aside[hidden]) h1 {
+        font-size: 32px;
+        margin: 0;
+      }
+      .feature:has(aside[hidden]) p {
+        max-width: 100%;
+        margin: 6px 0;
+        font-size: 14px;
+      }
+      .feature aside {
+        padding: 24px;
+        border: 1px solid #415344;
+        border-radius: 16px;
+        background: linear-gradient(125deg, #1d3624, #151c16);
+      }
+      .feature h2 {
+        margin: 6px 0;
+        font-size: 26px;
+        letter-spacing: -0.035em;
+      }
+      .bars {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        gap: 5px;
+        margin: 16px 0 10px;
+      }
+      .bars i {
+        height: 41px;
+        border-radius: 4px;
+        background: #425f48;
+      }
+      .bars i:nth-child(-n + 4) {
+        background: #90f59c;
+      }
+      .feature aside p {
+        font-size: 14px;
+        color: #c5d4c6;
+      }
+      .feature small {
+        letter-spacing: 0.07em;
+      }
+      section {
+        background: #191d19;
+        border-color: #364038;
+        border-radius: 14px;
+      }
+      input,
+      select,
+      button {
+        border-radius: 7px;
+        background: #111511;
+        border-color: #455046;
+      }
+      button:hover {
+        background: #223026;
+      }
+      button.primary,
+      #actions button:not([hidden]):first-of-type {
+        background: #96fa9f;
+        color: #0e2111;
+        border-color: #96fa9f;
+      }
+      .wallet:has(select:empty) {
+        display: none;
+      }
+      .wallet {
+        padding: 16px 0;
+        border-top: 1px solid #333b34;
+      }
+      #desk {
+        margin: 16px 0;
+        border-color: #557058;
+      }
+      #status {
+        line-height: 1.85;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
+        margin: 4px 0 16px;
+      }
+      .metrics div {
+        border-top: 1px solid #434c44;
+        padding-top: 10px;
+      }
+      .metrics b {
+        display: block;
+        font-size: clamp(18px, 2.3vw, 25px);
+        font-variant-numeric: tabular-nums;
+        overflow-wrap: anywhere;
+      }
+      .metrics small {
+        color: #b5c6b6;
+      }
+      #values,
+      #private {
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 760px) {
+        .feature {
+          grid-template-columns: 1fr;
+          gap: 14px;
+          padding: 22px 0;
+        }
+        .feature aside {
+          padding: 16px;
+        }
+        .bars i {
+          height: 22px;
+        }
+        header {
+          font-size: 14px;
+        }
+        .metrics {
+          grid-template-columns: 1fr 1fr;
+        }
+        .metrics div:last-child {
+          grid-column: span 2;
+        }
+        input,
+        select {
+          font-size: 16px;
+        }
+      }
     </style>
   </head>
   <body>
     <header>
+      <strong>◩ TACITUM</strong><small>BSC TESTNET / 97</small>
       <a href="./markets.html">Markets &amp; portfolio</a>
-      <strong>◩ TACITUM</strong><small>BSC TESTNET / 97</small
-      ><button class="primary" id="connect">Connect wallet</button>
+      <a href="./openfour.html">Check OpenFour launch</a>
+      <button class="primary" id="connect">Connect wallet</button>
     </header>
-    <div class="row">
+    <div class="feature">
+      <div>
+        <small>SEALED AUCTIONS / TESTNET</small>
+        <h1>One lot. Sealed bids.</h1>
+        <p>
+          The highest funded bid wins if it meets the reserve. The winner pays
+          the higher of the reserve and second bid. At least two funded bids are
+          required. The first accepted bid wins a tie.
+        </p>
+        <a href="./watch.html">See a completed sale</a>
+      </div>
+      <aside id="caseStudy">
+        <small>ROUND 04 / AT OPENING</small>
+        <h2>4 of 10 tLOT relisted</h2>
+        <div class="bars" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <p>
+          The Round 03 winner put 4 tokens in escrow and kept 6 in the same
+          wallet.
+        </p>
+        <a href="./watch.html?round=4">Track the resale</a>
+      </aside>
+    </div>
+    <div class="row wallet">
       <label
         >Wallet extension
         <select id="wallet"></select
@@ -163,12 +352,6 @@
       ></label>
       <button id="use">Use selected address</button>
     </div>
-    <h1>One lot. Sealed bids.</h1>
-    <p>
-      Highest funded bid wins the listed lot. Pay the higher of the reserve and second
-      bid. At least two funded bids are required. Ties go to the first accepted
-      bid.
-    </p>
     <small
       >TEST ASSETS ONLY · Wallet addresses, timing and the result are public.
       The price can reveal a bid.</small
@@ -194,25 +377,41 @@
         <small>01 / SELLER</small>
         <h2>Start a test sale</h2>
         <p>
-          The
-          clock starts at deployment. Approve the lot and open the sale before
-          sharing.
+          The clock starts at deployment. Approve the lot and open the sale
+          before sharing.
         </p>
-        <label>Sale asset
+        <label
+          >Sale asset
           <select id="source">
             <option value="mint">Mint 10 new tLOT</option>
             <option value="existing">Use existing tLOT</option>
           </select>
         </label>
         <div id="existing" hidden>
-          <p>Only reviewed tLOT contracts on BSC testnet are supported. Each round has its own token address.</p>
-          <label>Previous sale
-            <select id="previous"><option value="">Enter an address</option></select>
+          <p>
+            Only reviewed tLOT contracts on BSC testnet are supported. Each
+            round has its own token address.
+          </p>
+          <label
+            >Previous sale
+            <select id="previous">
+              <option value="">Enter an address</option>
+            </select>
           </label>
-          <label>Token contract<input id="asset" autocomplete="off" placeholder="0x…" /></label>
+          <label
+            >Token contract<input
+              id="asset"
+              autocomplete="off"
+              placeholder="0x…"
+          /></label>
           <button id="inspect">Check token and balance</button>
           <div><small id="details" role="status"></small></div>
-          <label>Quantity in tLOT<input id="quantity" inputmode="decimal" placeholder="Up to 6 decimal places" /></label>
+          <label
+            >Quantity in tLOT<input
+              id="quantity"
+              inputmode="decimal"
+              placeholder="Up to 6 decimal places"
+          /></label>
         </div>
         <label
           >Bidding access
@@ -262,6 +461,11 @@
     </div>
     <section id="desk" hidden>
       <h2 id="role"></h2>
+      <div class="metrics">
+        <div><small>Lot size</small><b id="saleSize"></b></div>
+        <div><small>Submissions</small><b id="submissions"></b></div>
+        <div><small id="timerLabel"></small><b id="timer"></b></div>
+      </div>
       <div id="shareBox" hidden>
         <label>Auction link<input id="link" readonly /></label
         ><button id="share">Copy auction link</button>
