@@ -34,6 +34,8 @@ assert.equal(Number(await rpc("eth_chainId")),97);
 const [deploy,approve,open,delivery] = await Promise.all(
   [...hashes, claims.events.at(-1).tx].map(h=>rpc("eth_getTransactionReceipt",h)));
 const auction = getAddress(deploy.contractAddress);
+const runtimeCodeHash = keccak256(await rpc("eth_getCode",auction,"latest"));
+assert.equal(runtimeCodeHash,"0x4a349fcd41621549f75c782eb45fcc3234a478101286d236c3a89ea7950660dd");
 const tx = await rpc("eth_getTransactionByHash",hashes[0]);
 const creationCodeHash = keccak256(tx.input.slice(0,-512));
 assert.equal(creationCodeHash,"0x5740546e09a51ed6fc183042a6c94d9fa0a7ebc29df6dabde5bf685fbf527571");
@@ -66,6 +68,6 @@ const [end,timeout,before,retained,escrow,allowance] = await Promise.all([
   read("allowance",[seller,auction],lot),
 ]);
 assert.deepEqual([before,retained,escrow,allowance],[10000000n,6000000n,4000000n,0n]);
-console.log(JSON.stringify({chainId:97,round:4,access:"Open",auction,lot,seller,creationCodeHash,
+console.log(JSON.stringify({chainId:97,round:4,access:"Open",auction,lot,seller,creationCodeHash,runtimeCodeHash,
   end:Number(end),timeout:Number(timeout),snapshotBlock:Number(open.blockNumber),
   escrowUnits:Number(escrow),retainedUnits:Number(retained),events},null,2));

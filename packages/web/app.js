@@ -12,6 +12,7 @@ import {
   AbiCoder,
 } from "ethers";
 
+import resale from "../../evidence/round-4.json";
 import cfg from "../../deployments/97.json";
 import artifact from "../contracts/artifacts/src/Tacitum.sol/Tacitum.json";
 const $ = (id) => document.getElementById(id);
@@ -318,6 +319,55 @@ async function deploy() {
   await tx.wait();
   await load();
 }
+async function identifyAuction(h) {
+  // Some wallet RPCs omit historical transactions. Only this exact recorded
+  // deployment can use the pinned runtime, which includes its immutable values.
+  if (h === resale.events[0].tx) {
+    const code = await provider.getCode(resale.auction);
+    check(keccak256(code) === resale.runtimeCodeHash,
+      "Round 04 contract code could not be verified. Check the BSC testnet RPC. Signing blocked.");
+    return {
+      address: resale.auction,
+      seller: resale.seller,
+      buyers: Array(3).fill(ZeroAddress),
+      legacy: false,
+      fixedSize: BigInt(resale.escrowUnits),
+    };
+  }
+  const [tx, r] = await Promise.all([
+    provider.getTransaction(h),
+    provider.getTransactionReceipt(h),
+  ]);
+  check(tx, "Wallet RPC could not find this transaction. Check the hash and BSC testnet connection.");
+  check(tx.to === null, "Use the deployment hash, not a bid, approval or claim receipt.");
+  check(r, "Receipt unavailable. Wait for confirmation or retry with a different BSC testnet RPC.");
+  check(r.status === 1 && r.contractAddress, "This deployment did not succeed.");
+  check(tx.hash.toLowerCase() === h && r.hash.toLowerCase() === h &&
+    tx.blockHash === r.blockHash && tx.from === r.from && r.to === null,
+    "Inconsistent deployment receipt. Signing blocked.");
+  // Earlier invite-only auctions used seven constructor words.
+  const legacy =
+    tx.data.length === 28294 + 7 * 64 &&
+    keccak256(tx.data.slice(0, -7 * 64)) ===
+      "0xdcba59933eb973105028ce20c6570075d4290ef67b9c61351528fb227dfc8ea6";
+  const round3 =
+    tx.data.length > 512 &&
+    keccak256(tx.data.slice(0, -512)) ===
+      cfg.auctions.find((a) => a.round === 3).creationCodeHash;
+  check(
+    legacy ||
+      round3 ||
+      (tx.data.startsWith(artifact.bytecode) &&
+        tx.data.length === artifact.bytecode.length + 8 * 64),
+    "Unknown auction build.",
+  );
+  const buyers = AbiCoder.defaultAbiCoder().decode(
+    ["address[3]"],
+    "0x" + tx.data.slice(-192),
+  )[0];
+  return { address: r.contractAddress, seller: tx.from, buyers, legacy,
+    fixedSize: legacy || round3 ? ten : null };
+}
 async function load() {
   q = null;
   $("desk").hidden = true;
@@ -337,40 +387,15 @@ async function load() {
     $("hash").value = h;
   }
   check(/^0x[0-9a-f]{64}$/i.test(h), "Enter a deployment transaction hash.");
-  const [tx, r] = await Promise.all([
-    provider.getTransaction(h),
-    provider.getTransactionReceipt(h),
-  ]);
-  check(
-    tx && tx.to === null && r?.status === 1 && r.contractAddress,
-    "Expected a confirmed auction deployment.",
-  );
-  // Earlier invite-only auctions used seven constructor words.
-  const legacy =
-    tx.data.length === 28294 + 7 * 64 &&
-    keccak256(tx.data.slice(0, -7 * 64)) ===
-      "0xdcba59933eb973105028ce20c6570075d4290ef67b9c61351528fb227dfc8ea6";
-  const round3 =
-    tx.data.length > 512 &&
-    keccak256(tx.data.slice(0, -512)) ===
-      cfg.auctions.find((a) => a.round === 3).creationCodeHash;
-  check(
-    legacy ||
-      round3 ||
-      (tx.data.startsWith(artifact.bytecode) &&
-        tx.data.length === artifact.bytecode.length + 8 * 64),
-    "Unknown auction build.",
-  );
-  roster = AbiCoder.defaultAbiCoder().decode(
-    ["address[3]"],
-    "0x" + tx.data.slice(-192),
-  )[0];
-  const instance = new Contract(r.contractAddress, artifact.abi, signer);
+  h = h.toLowerCase();
+  const { address, seller, buyers, legacy, fixedSize } = await identifyAuction(h);
+  roster = buyers;
+  const instance = new Contract(address, artifact.abi, signer);
   lotUnits = await instance.size();
   check(
     (await instance.cash()) === cfg.wrapper &&
-      (await instance.seller()) === tx.from &&
-      (legacy || round3 ? lotUnits === ten : lotUnits > 0n),
+      (await instance.seller()) === seller &&
+      (fixedSize === null ? lotUnits > 0n : lotUnits === fixedSize),
     "Unexpected terms.",
   );
   unrestricted = !legacy && (await instance.publicBidding());
@@ -382,6 +407,12 @@ async function load() {
   await checkAsset(tokenAddress);
   lot = new Contract(tokenAddress, token, signer);
   end = await instance.end();
+  if (h === resale.events[0].tx) {
+    check(unrestricted && tokenAddress === resale.lot &&
+      end === BigInt(resale.end) && (await instance.timeout()) === BigInt(resale.timeout),
+      "Round 04 terms do not match the recorded sale. Signing blocked.");
+  }
+  await verify();
   hash = h;
   q = instance;
   history.replaceState(null, "", "?tx=" + h);

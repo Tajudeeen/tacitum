@@ -127,13 +127,16 @@ try {
   await page.exposeFunction("testRead", (method, params) =>
     read("https://bsc-testnet-rpc.publicnode.com", method, params),
   );
+  // Simulate a wallet with no historical transaction index.
   await page.addInitScript((seller) => {
     window.ethereum = {
       on() {},
       request: ({ method, params = [] }) =>
         ["eth_accounts", "eth_requestAccounts"].includes(method)
           ? Promise.resolve([seller])
-          : window.testRead(method, params),
+          : ["eth_getTransactionByHash","eth_getTransactionReceipt"].includes(method)
+            ? Promise.resolve(null)
+            : window.testRead(method, params),
     };
   }, resale.seller);
   await page.goto(site + "/?tx=" + resale.events[0].tx);
@@ -158,6 +161,19 @@ try {
       ),
     );
   }
+  if ((await page.textContent("#timer")) === "Refund available")
+    assert(await page.isVisible("#expire"));
+  await page.evaluate(() => {
+    const original = window.ethereum.request;
+    window.ethereum.request = req =>
+      req.method === "eth_getCode" && req.params[0].toLowerCase() ===
+        "0x20da35eebfb7ff32808dd567dcff3c7465632956"
+        ? Promise.resolve("0xabcd") : original(req);
+  });
+  await page.click("#load");
+  await page.getByText(/Round 04 contract code could not be verified/).waitFor();
+  assert(await page.isHidden("#desk"));
+  console.log("Missing deployment history handled and mismatched runtime rejected");
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

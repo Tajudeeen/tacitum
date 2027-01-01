@@ -21,7 +21,7 @@ Addresses, order, timing, asset pair, lot, outcome and claims are observable. On
 
 Open bidding accepts the first three distinct non-seller addresses. The URL is public and does not grant exclusive access. A zero-credit submission still consumes a slot. Multiple wallets can fill the auction or influence the price. For a controlled treasury sale, use invite-only mode and verify the three public addresses independently. A seller can still control other wallets. Neither mode authenticates human identity.
 
-The desk checks the previous creation bytecode by its exact hash for legacy seven-word deployments. Eight-word deployments must match the Round 03 creation hash or the current build. The contract fixes the access mode at deployment. No browser signature checklist or local buyer list is used.
+The desk checks the previous creation bytecode by its exact hash for legacy seven-word deployments. The exact Round 04 hash uses its recorded address and deployed runtime hash, including immutables, because some wallets omit historical receipts. The desk also checks the seller, lot, size, payment wrapper, access and deadlines on chain 97. Other eight-word deployments must match the Round 03 creation hash or the current build. The contract fixes the access mode at deployment. No browser signature checklist or local buyer list is used.
 
 
 ## Internal review on 1 January 2027

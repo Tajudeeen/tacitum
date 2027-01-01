@@ -6,6 +6,7 @@
   "lot": "0x93a92D479bc15cE5e46180F49161bb1A99Bb0C08",
   "seller": "0x1e28E3D7aBE8ff43D2eA39aC45dfEA37b90B71bB",
   "creationCodeHash": "0x5740546e09a51ed6fc183042a6c94d9fa0a7ebc29df6dabde5bf685fbf527571",
+  "runtimeCodeHash": "0x4a349fcd41621549f75c782eb45fcc3234a478101286d236c3a89ea7950660dd",
   "end": 1798816364,
   "timeout": 1798819964,
   "snapshotBlock": 151891189,
