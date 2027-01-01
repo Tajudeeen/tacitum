@@ -30,7 +30,7 @@ try {
   const errors = [];
   page.on("pageerror", (err) => errors.push(err.message));
   let offline = false;
-  await page.route("https://**", async (route) => {
+  await page.route(/^https:/, async (route) => {
     const req = route.request();
     const url = new URL(req.url());
     if (url.hostname === "tacitum.onrender.com") {
