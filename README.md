@@ -6,6 +6,10 @@ A treasury escrows one public token lot. Accept up to three sealed offers throug
 
 ## Live test evidence
 
+[Markets](https://tacitum.onrender.com/markets.html) · [Portfolio](https://tacitum.onrender.com/markets.html?view=portfolio)
+
+The directory covers the three recorded pilot rounds in deployments/97.json. It does not discover new contracts automatically. Rounds 01 and 02 link to historical lot returns. Round 03 reads current status from BSC testnet. Portfolio matches sellers and accepted submissions locally by public address. It never requests signatures or publishes the search address. For private receipts, open the matching auction with the wallet that participated.
+
 [Watch Round 03 without a wallet](https://tacitum.onrender.com/watch.html) · [Recorded receipts](evidence/round-3.json) · [Auction desk](https://tacitum.onrender.com/?tx=0x4f304d3ebf073d54682b03d82700c2c432a9282216ee88dcf8e30b7abaddbdd9)
 
 On 1 January 2027 the open auction held 10 tLOT and three encrypted deposit records from distinct addresses at BSC testnet block 151879216. Those records do not prove positive funding, distinct people, a winner or withdrawals. The monitor reads the latest phase and lot balance separately. Its live reads use PublicNode and dRPC, which can see request metadata. The recorded timeline remains available when a current read fails.

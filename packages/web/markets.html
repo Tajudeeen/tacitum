@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Tacitum · Markets</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #101210;
+        color: #eef2ec;
+        font:
+          15px/1.5 system-ui,
+          sans-serif;
+      }
+      main,
+      header,
+      footer {
+        width: min(1100px, 92%);
+        margin: auto;
+      }
+      header,
+      footer,
+      .flex,
+      nav,
+      .actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        flex-wrap: wrap;
+      }
+      header,
+      footer {
+        padding: 22px 0;
+        border-bottom: 1px solid #363b36;
+      }
+      header strong {
+        letter-spacing: 0.18em;
+        font-size: 17px;
+      }
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      small,
+      .mono,
+      button,
+      select,
+      input {
+        font: 13px/1.55 monospace;
+      }
+      small,
+      .mono {
+        color: #abb5a9;
+      }
+      small {
+        letter-spacing: 0.06em;
+      }
+      h1 {
+        font-size: clamp(36px, 5vw, 62px);
+        letter-spacing: -0.055em;
+        line-height: 1.1;
+        margin: 36px 0 15px;
+      }
+      h2 {
+        margin: 6px 0;
+        font-size: 26px;
+        letter-spacing: -0.035em;
+      }
+      p {
+        color: #bac3b8;
+        margin: 7px 0 18px;
+        max-width: 660px;
+      }
+      .primary,
+      button,
+      input,
+      select,
+      .actions a {
+        padding: 10px 14px;
+        border: 1px solid #3e483d;
+        border-radius: 4px;
+        cursor: pointer;
+        background: #191d19;
+        color: inherit;
+      }
+      .primary,
+      button[aria-pressed="true"] {
+        background: #8bff97;
+        color: #101510;
+        font-weight: 650;
+      }
+      nav,
+      .actions {
+        justify-content: flex-start;
+      }
+      button:disabled {
+        opacity: 0.6;
+      }
+      nav {
+        gap: 5px;
+      }
+      #hero {
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+        background: linear-gradient(110deg, #1c291c, #131813);
+        border: 1px solid #3d533d;
+        padding: clamp(20px, 3vw, 36px);
+        margin: 24px 0;
+      }
+      svg {
+        position: absolute;
+        right: 0;
+        top: 0;
+        height: 100%;
+        width: 45%;
+        z-index: -1;
+        opacity: 0.65;
+      }
+      #hero p {
+        max-width: 55%;
+      }
+      #hero h2 {
+        color: #a2ffa9;
+      }
+      #hero a,
+      footer a,
+      .accent {
+        color: #93f99d;
+      }
+      #hero a {
+        font-weight: 600;
+      }
+      #lookup {
+        padding: 20px;
+        background: #1b201c;
+        margin: 14px 0;
+      }
+      input {
+        width: min(100%, 440px);
+        cursor: text;
+      }
+      article {
+        display: grid;
+        grid-template-columns: 1.4fr 1.35fr 1fr 1.25fr;
+        align-items: center;
+        gap: 14px;
+        padding: 22px 15px;
+        border-bottom: 1px solid #333933;
+      }
+      article:hover {
+        background: #191d19;
+      }
+      article strong {
+        display: block;
+        margin: 4px 0;
+      }
+      article .actions {
+        gap: 8px;
+        justify-content: flex-end;
+      }
+      article .actions a {
+        font-size: 13px;
+        padding: 9px;
+      }
+      article .actions a:last-child {
+        background: #252e25;
+      }
+      #results {
+        margin: 18px 0;
+        border-top: 1px solid #384038;
+      }
+      #notice {
+        margin: 12px 0;
+        color: #fac873;
+      }
+      .mono {
+        overflow-wrap: anywhere;
+      }
+      footer {
+        border: 0;
+      }
+      button:hover,
+      select:hover {
+        border-color: #85ec90;
+      }
+      #stamp {
+        display: block;
+        margin-top: 12px;
+      }
+      #identity {
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 780px) {
+        article {
+          grid-template-columns: 1fr 1fr;
+          padding: 16px 0;
+        }
+        article .actions {
+          justify-content: flex-start;
+        }
+        #hero p {
+          max-width: 100%;
+        }
+        svg {
+          opacity: 0.07;
+          width: 75%;
+        }
+        .actions a {
+          font-size: 12px;
+        }
+        header small {
+          display: none;
+        }
+        nav {
+          gap: 4px;
+        }
+        select,
+        button {
+          padding: 9px;
+        }
+        input {
+          font-size: 16px;
+        }
+        #lookup button {
+          margin-top: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a href="/"><strong>◩ TACITUM</strong></a
+      ><small>BSC TESTNET / 97</small
+      ><a class="primary" href="/#setup">+ New auction</a>
+    </header>
+    <main>
+      <h1>Sealed markets</h1>
+      <p>
+        Explore the three Tacitum pilot auctions. Each sale has its own 10 tLOT
+        supply. Bid amounts stay encrypted.
+      </p>
+      <section id="hero">
+        <svg
+          viewBox="0 0 460 210"
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+          id="art"
+        ></svg>
+        <small>ROUND 03 / PUBLIC BIDDING</small>
+        <h2 id="phase">Three bids recorded</h2>
+        <p id="action">
+          View the public transaction history without connecting a wallet.
+        </p>
+        <div class="actions">
+          <a href="/watch.html">Live monitor</a><a id="round">Open auction</a
+          ><button id="refresh">Refresh</button>
+        </div>
+        <span id="stamp" class="mono" role="status">Reading BSC testnet…</span>
+      </section>
+      <div class="flex">
+        <nav>
+          <button id="all" aria-pressed="true">All rounds</button
+          ><button id="mine" aria-pressed="false">Portfolio</button>
+        </nav>
+        <select aria-label="Access filter" id="filter">
+          <option value="all">All access types</option>
+          <option value="open">Open bidding</option>
+          <option value="invite">Invite only</option>
+        </select>
+      </div>
+      <form id="lookup" hidden>
+        <label for="address">Check a public wallet address</label>
+        <p>
+          Find sales and submitted bids in these three rounds. This lookup runs
+          locally. Open an auction to read private credits.
+        </p>
+        <input
+          id="address"
+          autocomplete="off"
+          placeholder="0x…"
+          required
+        /><button>Find positions</button>
+        <button type="button" id="clear">Clear</button>
+        <div id="identity" role="status"></div>
+      </form>
+      <div id="results"></div>
+      <p class="mono">
+        Times in Lagos (WAT). A bid receipt confirms submission only. It cannot
+        establish the amount funded. The first two rounds have confirmed lot
+        returns.
+      </p>
+    </main>
+    <footer>
+      <a href="/watch.html">Public receipts</a
+      ><a href="https://github.com/Tajudeeen/tacitum">Source code</a
+      ><small>TEST ASSETS ONLY</small>
+    </footer>
+    <script type="module" src="./markets.js"></script>
+  </body>
+</html>

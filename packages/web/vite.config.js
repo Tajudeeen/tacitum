@@ -4,7 +4,7 @@ export default defineConfig({
   worker: { format: "es" },
   build: {
     target: "es2022",
-    rolldownOptions: { input: ["index.html", "watch.html"] },
+    rolldownOptions: { input: ["index.html", "watch.html", "markets.html"] },
   },
   plugins: [
     {

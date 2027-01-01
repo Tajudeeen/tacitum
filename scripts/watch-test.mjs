@@ -95,6 +95,48 @@ try {
       fullPage: true,
     });
   }
+  await page.goto(
+    (process.env.SITE || "http://127.0.0.1:4174") + "/markets.html",
+  );
+  await page.waitForFunction(
+    () => !document.querySelector("#refresh").disabled,
+  );
+  assert.match(await page.textContent("#stamp"), /^Block /);
+  assert.equal(await page.locator("article").count(), 3);
+  for (const width of [360, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await page.screenshot({
+      path: "/tmp/markets" + width + ".png",
+      fullPage: true,
+    });
+  }
+  await page.click("#mine");
+  await page.fill("#address", snapshot.events[3].actor);
+  await page.click("#lookup button:first-of-type");
+  assert.equal(await page.locator("article").count(), 1);
+  assert.match(await page.textContent("article"), /Bidder/);
+  assert(!page.url().includes(snapshot.events[3].actor));
+  await page.fill("#address", snapshot.seller);
+  await page.click("#lookup button:first-of-type");
+  assert.equal(await page.locator("article").count(), 3);
+  await page.selectOption("#filter", "invite");
+  assert.equal(await page.locator("article").count(), 2);
+  await page.click("#clear");
+  assert.equal(await page.locator("article").count(), 0);
+  console.log(
+    "Portfolio roles, local address lookup, filters, mobile layout and clearing passed",
+  );
+  await page.goto(
+    (process.env.SITE || "http://127.0.0.1:4174") + "/watch.html",
+  );
+  await page.waitForFunction(
+    () => !document.querySelector("#refresh").disabled,
+  );
   offline = true;
   await page.click("#refresh");
   await page.waitForFunction(

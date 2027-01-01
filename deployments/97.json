@@ -8,5 +8,39 @@
   "inputVerifierContractAddress": "0xDd378841F0125656b97818d9d371e1027Df4c424",
   "mock": "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC",
   "wrapper": "0xbD875FBC6048461f703691793049Da082CeF9e78",
-  "auctions": []
+  "auctions": [
+    {
+      "round": 1,
+      "tx": "0xa7ced51733ed9d7cb73e4b4f3114b2ce8adaf39ce02eebe70f899634ded19a73",
+      "auction": "0xDdC8d3F8301A4Af322a5577Ff17bcf8dcac2942b",
+      "lot": "0x7f4Ed4680C440265C04130AEB18D776CBFc4c781",
+      "seller": "0x9932124b82B43D6E1aea13aBAA77B69d68AC856B",
+      "block": 151689047,
+      "end": 1798723764,
+      "access": "Invite only",
+      "creationCodeHash": "0xdcba59933eb973105028ce20c6570075d4290ef67b9c61351528fb227dfc8ea6"
+    },
+    {
+      "round": 2,
+      "tx": "0x550cee366fc2ddd4ac17eb6faf79102983136dcb32c2ac66c31e6f062d4ac2eb",
+      "auction": "0x81Ef9f4aF340194aEa537245fdCE06De681B1533",
+      "lot": "0x40DA7164A10f8871f25894cF702F2787C07aEE57",
+      "seller": "0x9932124b82B43D6E1aea13aBAA77B69d68AC856B",
+      "block": 151700002,
+      "end": 1798730509,
+      "access": "Invite only",
+      "creationCodeHash": "0xdcba59933eb973105028ce20c6570075d4290ef67b9c61351528fb227dfc8ea6"
+    },
+    {
+      "round": 3,
+      "tx": "0x4f304d3ebf073d54682b03d82700c2c432a9282216ee88dcf8e30b7abaddbdd9",
+      "auction": "0xA63ebB8ea50627af06465EAe2BFdEf01d5059cd8",
+      "lot": "0x93a92D479bc15cE5e46180F49161bb1A99Bb0C08",
+      "seller": "0x9932124b82B43D6E1aea13aBAA77B69d68AC856B",
+      "block": 151877209,
+      "end": 1798810386,
+      "access": "Open",
+      "creationCodeHash": "0x0473c44cb0d8630732a3393edcdd90151b59e3f194580981b7056593dcdc5441"
+    }
+  ]
 }
